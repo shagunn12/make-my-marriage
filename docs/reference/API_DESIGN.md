@@ -1,6 +1,6 @@
 # Make My Marriage — API Design
 
-REST API contracts for the single-wedding management platform
+REST API contracts for the multi-wedding planning platform
 
 | **Document version**         | 1.0                                    |
 |------------------------------|----------------------------------------|
@@ -27,7 +27,7 @@ REST API contracts for the single-wedding management platform
 
 ## Executive Summary
 
-Make My Marriage is a single-wedding website for two Admins (the bride and groom), family Managers, and guests. This document defines versioned REST endpoints implemented inside the Next.js modular monolith. MongoDB Atlas stores authoritative records; Cloudflare R2 stores photo files; a transactional email provider sends invitations and reminders; YouTube hosts the main wedding livestream; and an external places/search provider powers the separate vendor-discovery page.
+Make My Marriage serves many couples, each with a private wedding workspace. The bride and groom are Admins within their workspace; invited helpers are Managers; guests use scoped links. This document defines versioned REST endpoints implemented inside the Next.js modular monolith. MongoDB Atlas stores authoritative records; Cloudflare R2 stores photo files; a transactional email provider sends invitations and reminders; YouTube hosts the main wedding livestream; and an external places/search provider powers the separate vendor-discovery page.
 
 - Management authentication uses email and password. Guests do not create accounts; they access their assigned invitation or the shared gallery through scoped links.
 - Guest email is mandatory for invitations and reminders. Each primary guest has one record and can be assigned to multiple events. RSVP is recorded separately for every invited event.
@@ -73,7 +73,7 @@ Make My Marriage is a single-wedding website for two Admins (the bride and groom
 | Retry-safe operations            | Use idempotency keys for batch email creation and deterministic upserts for RSVP submissions.                        |
 | Direct media transfer            | Issue scoped R2 upload URLs; photo bytes do not pass through ordinary API handlers.                                  |
 | Durable background work          | Represent each recipient email as a persisted job; do not send thousands of messages in one synchronous web request. |
-| One wedding, explicit scope      | Keep \`weddingId\` on stored records and enforce it in service queries even though V1 has one workspace.             |
+| Workspace isolation             | Keep \`weddingId\` on every wedding-owned record and enforce membership-based scope in every service query and mutation. |
 
 ## 2. API Structure and Conventions
 
@@ -129,9 +129,9 @@ Collection responses may include \`meta.nextCursor\` and \`meta.hasMore\`. An as
 
 > **1.** A user creates or activates an account with email and password; email verification is recommended before management access is granted.
 >
-> **2.** The two Admin accounts are established through a controlled initial setup. There is no public flow that lets a user self-assign Admin privileges.
+> **2.** A signed-in user may create a wedding workspace through onboarding. The server grants the creator the first ADMIN membership for that new workspace; the request cannot choose a role or weddingId.
 >
-> **3.** A candidate Manager signs in with their own email/password account. An Admin assigns that existing user the Manager role for this wedding.
+> **3.** The creator invites their partner as the other Admin. An Admin invites family helpers as Managers. Invitations are scoped to one wedding and a specific role.
 >
 > **4.** Management sessions use a server-validated cookie marked \`HttpOnly\`, \`Secure\` in production, and an appropriate \`SameSite\` policy. Rotate session IDs after login or privilege changes.
 >
@@ -197,8 +197,8 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 
 | **Method** | **Path**           | **Access** | **Purpose / behavior**                                                                              |
 |------------|--------------------|------------|-----------------------------------------------------------------------------------------------------|
-| GET        | /public/wedding    | Public     | Return safe landing-page content: wedding name/theme, public details and venue display fields only. |
-| GET        | /public/livestream | Public     | Return the public livestream URL only when it is configured for display.                            |
+| GET        | /public/weddings/{slug}    | Public     | Return safe landing-page content for one wedding: couple names, theme, date, and venue display fields only. |
+| GET        | /public/weddings/{slug}/livestream | Public     | Return that wedding's public livestream URL only when it is configured for display.                  |
 
 ### 5.2 Authentication and account lifecycle
 
@@ -214,29 +214,40 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | POST       | /auth/password/reset       | Public        | Consume single-use reset token and set a new password.                           |
 | POST       | /auth/password/change      | Authenticated | Change password after verifying current password.                                |
 
-### 5.3 Admin and Manager membership
+### 5.3 Wedding onboarding and workspace selection
 
-| **Method** | **Path**                 | **Access** | **Purpose / behavior**                                                                |
-|------------|--------------------------|------------|---------------------------------------------------------------------------------------|
-| GET        | /admin/managers          | Admin only | List current Manager memberships; do not expose password/auth secrets.                |
-| POST       | /admin/managers          | Admin only | Assign Manager role to an existing verified user by exact normalized email or userId. |
-| DELETE     | /admin/managers/{userId} | Admin only | Remove a Manager membership; do not delete the user’s entire account.                 |
+| **Method** | **Path**                 | **Access**    | **Purpose / behavior**                                                                  |
+|------------|--------------------------|---------------|-----------------------------------------------------------------------------------------|
+| GET        | /workspaces              | Authenticated | List active Manager workspaces when the caller has no own Admin wedding; an Admin is routed directly to their one wedding. |
+| POST       | /weddings                | Authenticated | Create one wedding from validated couple/date/venue details; server grants creator ADMIN and returns 409 if the account already has an active Admin wedding. |
+| GET        | /workspaces/{slug}       | Membership    | Return the requested wedding only after checking the caller's active membership.         |
 
-### 5.4 Wedding settings and events
+The create request never accepts a role, userId, or weddingId. A partial unique index on active ADMIN memberships enforces one couple-owned wedding per account, including concurrent create requests. Partner Admin and Manager memberships are created only by accepting a matching, workspace-scoped invitation. Manager memberships may span multiple weddings.
+
+### 5.4 Admin and Manager membership
+
+| **Method** | **Path**                              | **Access** | **Purpose / behavior**                                                                |
+|------------|---------------------------------------|------------|---------------------------------------------------------------------------------------|
+| POST       | /workspaces/{slug}/invitations        | Admin only | Invite the partner as ADMIN or an eligible helper as MANAGER; role is server-selected from policy. |
+| POST       | /invitations/{token}/accept           | Authenticated | Accept a valid invite only when the account email matches the invitation.             |
+| GET        | /workspaces/{slug}/managers            | Admin only | List Manager memberships; do not expose password/auth secrets.                        |
+| DELETE     | /workspaces/{slug}/managers/{userId}   | Admin only | Remove a Manager membership; do not delete the user’s entire account.                 |
+
+### 5.5 Wedding settings and events
 
 | **Method** | **Path**                              | **Access**                                                       | **Purpose / behavior**                                                          |
 |------------|---------------------------------------|------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| GET        | /management/wedding                   | Management                                                       | Read management view of wedding settings and venue coordinates.                 |
-| PATCH      | /management/wedding                   | Admin only for protected fields; Management for permitted fields | Update wedding details. Enforce field-level permission rules on the server.     |
-| POST       | /management/wedding/archive           | Admin only                                                       | Start archive workflow; revoke guest access as policy specifies.                |
-| POST       | /management/wedding/deletion-requests | Admin only                                                       | Initiate a confirmed deletion workflow; physical DB/R2 cleanup is asynchronous. |
+| GET        | /workspaces/{slug}/settings            | Management                                                       | Read settings only for a workspace where the caller has an active membership.   |
+| PATCH      | /workspaces/{slug}/settings            | Admin only for protected fields; Management for permitted fields | Update wedding details with server-side field-level permissions.                 |
+| POST       | /workspaces/{slug}/archive             | Admin only                                                       | Start archive workflow; revoke guest access as policy specifies.                |
+| POST       | /workspaces/{slug}/deletion-requests   | Admin only                                                       | Initiate a confirmed deletion workflow; physical DB/R2 cleanup is asynchronous. |
 | GET        | /management/events                    | Management                                                       | List events with cursor pagination and optional active/status filters.          |
 | POST       | /management/events                    | Management                                                       | Create event; validate local date/time, venue fields and status.                |
 | GET        | /management/events/{eventId}          | Management                                                       | Read one event within this wedding.                                             |
 | PATCH      | /management/events/{eventId}          | Management                                                       | Update event details; identify affected invitees for notification.              |
 | DELETE     | /management/events/{eventId}          | Management                                                       | Soft-delete/cancel event; preserve history and define invite/RSVP handling.     |
 
-### 5.5 Guests, assignments and invitation batches
+### 5.6 Guests, assignments and invitation batches
 
 | **Method** | **Path**                                       | **Access** | **Purpose / behavior**                                                                          |
 |------------|------------------------------------------------|------------|-------------------------------------------------------------------------------------------------|
@@ -252,7 +263,7 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | GET        | /management/email-jobs/{jobId}                 | Management | Inspect job state, attempts, timestamps and safe failure details.                               |
 | POST       | /management/email-jobs/{jobId}/retry           | Management | Retry eligible failed jobs only; enforce idempotency and permanent-failure rules.               |
 
-### 5.6 Guest invitation portal and RSVP
+### 5.7 Guest invitation portal and RSVP
 
 | **Method** | **Path**                            | **Access**       | **Purpose / behavior**                                                                      |
 |------------|-------------------------------------|------------------|---------------------------------------------------------------------------------------------|
@@ -261,7 +272,7 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | PUT        | /guest-access/party-size            | Guest session    | Set wedding-wide total party size, 1–5 including the primary guest.                         |
 | PUT        | /guest-access/events/{eventId}/rsvp | Guest session    | Upsert RSVP for an event assigned to this guest; enforce \`attendanceCount \<= partySize\`. |
 
-### 5.7 Gallery and photo operations
+### 5.8 Gallery and photo operations
 
 | **Method** | **Path**                                  | **Access**                    | **Purpose / behavior**                                                                                                              |
 |------------|-------------------------------------------|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
@@ -275,7 +286,7 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | GET        | /management/photos                        | Management                    | List photos across events with filters and moderation/deletion metadata.                                                            |
 | DELETE     | /management/photos/{photoId}              | Management                    | Delete photo logically, enqueue R2 object deletion, and write audit event.                                                          |
 
-### 5.8 Expenses
+### 5.9 Expenses
 
 | **Method** | **Path**                         | **Access** | **Purpose / behavior**                                                                 |
 |------------|----------------------------------|------------|----------------------------------------------------------------------------------------|
@@ -286,7 +297,7 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | PATCH      | /management/expenses/{expenseId} | Management | Update expense fields; validate amounts and recompute pending amount.                  |
 | DELETE     | /management/expenses/{expenseId} | Management | Delete/archive expense with audit history.                                             |
 
-### 5.9 Vendor discovery and livestream administration
+### 5.10 Vendor discovery and livestream administration
 
 | **Method** | **Path**                    | **Access**           | **Purpose / behavior**                                                                     |
 |------------|-----------------------------|----------------------|--------------------------------------------------------------------------------------------|
@@ -295,7 +306,7 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | GET        | /management/livestream      | Management           | Read livestream configuration.                                                             |
 | PUT        | /management/livestream      | Management           | Set/replace the YouTube URL and display state; validate allowed YouTube URL formats.       |
 
-### 5.10 Audit, provider webhook and scheduled jobs
+### 5.11 Audit, provider webhook and scheduled jobs
 
 | **Method** | **Path**                       | **Access**                                     | **Purpose / behavior**                                                             |
 |------------|--------------------------------|------------------------------------------------|------------------------------------------------------------------------------------|
@@ -487,7 +498,7 @@ The service resolves the wedding venue coordinates from stored wedding settings 
 
 | **Rule**                     | **Required enforcement**                                                                                                                                                                             |
 |------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| One wedding scope            | Load \`weddingId\` from trusted session/membership context and apply it to every query; reject cross-wedding IDs.                                                                                    |
+| Tenant isolation             | Resolve the requested workspace from its slug, then load an ACTIVE membership for the authenticated user. Apply that weddingId to every query; reject cross-wedding IDs.                            |
 | Admin and Manager roles      | Only Admin can add/remove Manager memberships. Managers cannot mutate role assignments or Admin accounts.                                                                                            |
 | Unique guest within wedding  | Normalize email and rely on a MongoDB unique compound index. Duplicate create returns 409 with a safe reference to the existing guest for authorized management users.                               |
 | Guest RSVP eligibility       | Guest session must map to an active guest record and the event must have an active invitation for that guest.                                                                                        |
@@ -652,8 +663,8 @@ Initial planning target: up to 5,000 primary guest records, with variable event 
 
 | **Item**                          | **Current baseline**                                                                                                                               | **Why it matters**                                                                                         |
 |-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| Initial Admin bootstrap           | Two Admin identities are securely initialized outside public self-service role assignment.                                                         | Avoids users self-granting Admin access.                                                                   |
-| Account activation                | Email/password accounts may be registered; users have no wedding access until Admin grants Manager membership. Email verification is recommended.  | Defines onboarding and anti-abuse behavior.                                                                |
+| Workspace creation               | A signed-in creator receives the first ADMIN membership only when the server creates a new wedding workspace. Partner Admin and Manager memberships require workspace-scoped invitations.              | Supports couple self-service without allowing arbitrary role changes or cross-workspace access.            |
+| Account activation                | Email/password accounts may be registered; email verification is recommended before workspace creation and before accepting an invitation.                                                     | Defines onboarding and anti-abuse behavior.                                                                |
 | Shared guest email                | Current baseline is one primary guest/contact record per normalized email in a wedding; duplicates are warned/reused rather than silently created. | If two invitees share one email but need independent RSVP, a separate contact/invitee model may be needed. |
 | Guest-wide party size             | Store one \`partySize\` from 1–5 and one \`attendanceCount\` per invited event. Companion identities are not collected.                            | Accurately enforces max party size, but cannot compute unique unnamed companions across functions.         |
 | Invitation token expiry           | Recommend configurable expiration and revocation; exact duration to be set before launch.                                                          | Balances convenience and security.                                                                         |

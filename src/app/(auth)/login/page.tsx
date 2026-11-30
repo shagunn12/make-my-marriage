@@ -1,8 +1,6 @@
-export default function LoginPage() {
-  return (
-    <main>
-      <h1>Sign in</h1>
-      <p>Login UI and authentication will be added in a later milestone.</p>
-    </main>
-  );
+import AuthForm from "../auth-form";
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+  const { returnTo } = await searchParams;
+  return <AuthForm mode="login" returnTo={returnTo} />;
 }

@@ -1,10 +1,12 @@
 # Make My Marriage
 
-Wedding management website for one wedding workspace. The project is at the initial scaffold stage; product behavior and visual design will be implemented in milestones.
+Wedding website and planning workspace for couples. Each couple manages one wedding; many couples can use the platform independently. The MVP foundations are in progress.
 
 ## Reference documents
 
 The current product and technical design documents are in [`docs/reference/`](docs/reference/).
+
+See [`docs/PRODUCT_STATUS.md`](docs/PRODUCT_STATUS.md) for the current product scope, implementation status, known gaps, and dated update log.
 
 ## Local development
 

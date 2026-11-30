@@ -6,14 +6,16 @@ MongoDB collections, relationships, indexes and data integrity rules
 |---------------------|------------------------------------------------------------------|
 | Version             | 1.0 — V1 design proposal                                         |
 | Date                | 19 October 2026                                                  |
-| Product scope       | One wedding workspace; plan for up to 5,000 primary invitees     |
+| Product scope       | Many couples on the platform; one Admin wedding per account; up to 5,000 primary invitees per wedding |
 | Application stack   | Next.js + Node.js on Vercel; MongoDB cluster; Cloudflare R2      |
 | Status              | Draft for implementation review; open assumptions are called out |
 
 *Purpose: define a practical and secure document model before implementation. The design favors separate, indexed collections for records that are queried, updated or grown independently.*
 
 ## Executive Summary
-Make My Marriage is a single-wedding management application. MongoDB stores authoritative business records; Cloudflare R2 stores photo bytes. The database design must support Admin and Manager permissions, event-level guest invitations and RSVPs, an overall party-size cap, photo metadata, expense totals, and reliable invitation/reminder jobs.
+Make My Marriage is a multi-wedding planning and management application. Each couple creates a private workspace. MongoDB stores authoritative business records; Cloudflare R2 stores photo bytes. The database design must support workspace-scoped Admin and Manager permissions, event-level guest invitations and RSVPs, an overall party-size cap, photo metadata, expense totals, and reliable invitation/reminder jobs.
+
+The platform supports many couples, but an account can have only one active ADMIN wedding membership. A user may separately hold MANAGER memberships in weddings they help with. The database enforces the Admin limit with a partial unique index.
 
 The principal modeling choice is to keep one document per primary guest and one eventInvitations document per guest/event pair. This avoids embedding a growing list of events and response history inside a guest record and makes event attendance queries straightforward.
 
@@ -42,7 +44,7 @@ The principal modeling choice is to keep one document per primary guest and one 
 ## 1. Scope and Confirmed Product Rules
 | **Area**                | **Database design consequence**                                                                                                      |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| One wedding             | One primary document in weddings. Domain records still carry weddingId for explicit scope checks.                                    |
+| Multiple weddings       | Each couple has a wedding document. Every wedding-owned record and query is scoped by weddingId and an active membership.               |
 | Roles                   | users hold login identities; memberships grant ADMIN or MANAGER access to the wedding.                                               |
 | Admin / Manager         | Only ADMIN can add or remove MANAGER memberships. Managers cannot change roles.                                                      |
 | Guest access            | Guests have no account. They use revocable, high-entropy invitation links for RSVP and separate gallery links for upload/view.       |
@@ -55,7 +57,7 @@ The principal modeling choice is to keep one document per primary guest and one 
 
 ## 2. Database Design Principles
 - Use references for independently queried entities and for many-to-many relationships. Do not embed all events, guests, photos or invitations inside one wedding document.
-- Every wedding-owned collection includes weddingId. Every service query must scope to the current wedding even though V1 has one wedding.
+- Every wedding-owned collection includes weddingId. Resolve workspace access from a server-validated membership and scope every query and mutation to that weddingId.
 - Use ObjectId for internal primary keys and references. Use cryptographically random bearer tokens for public links; only their SHA-256 hashes are stored.
 - Store timestamps as BSON Date values. Store event instants in UTC and render them using the wedding timezone, defaulting to Asia/Kolkata.
 - Store money in integer paise to avoid floating-point arithmetic. Currency is INR in V1.
@@ -73,9 +75,10 @@ The diagram below shows the main references. Dashed or optional relationships re
 ## 4. Collection Overview
 | **Collection**      | **Purpose**                                                 | **Growth / ownership**                         |
 |---------------------|-------------------------------------------------------------|------------------------------------------------|
-| weddings            | Single workspace and wedding-wide settings.                 | One document in V1.                            |
+| weddings            | Couple details and wedding-wide settings.                   | One document per couple/workspace.             |
 | users               | Management identities and password hashes.                  | One per management account.                    |
 | memberships         | Maps users to wedding roles and access status.              | One per user/wedding.                          |
+| membershipInvitations | Workspace-scoped invitation to join as ADMIN or MANAGER.  | Single-use token hash; expires and can be revoked. |
 | sessions            | Revocable authenticated sessions.                           | One per signed-in device/session; TTL cleanup. |
 | authTokens          | Short-lived password-reset / verification tokens.           | Temporary; TTL cleanup.                        |
 | events              | Wedding functions and venue details.                        | One per function.                              |
@@ -93,14 +96,16 @@ The diagram below shows the main references. Dashed or optional relationships re
 All fields marked “required” must be present at the point the record enters the corresponding valid state. Some records can be created in an incomplete state during a workflow, such as a photo marked PENDING_UPLOAD.
 
 ### 5.1 weddings
-Stores the single wedding workspace and settings. Create through a controlled setup/bootstrap operation, not public sign-up.
+Stores one couple's wedding workspace and settings. A signed-in user creates it through onboarding; the server creates the creator's initial ADMIN membership. Partner and helper access is granted through controlled invitations.
 
 | **Field**               | **Type**       | **Rules / Notes**                                                                      |
 |-------------------------|----------------|----------------------------------------------------------------------------------------|
 | \_id                    | ObjectId       | Primary identifier; referenced by all wedding-owned records.                           |
-| singletonKey            | String         | Constant primary workspace key; unique index prevents accidental second workspace.     |
 | name                    | String         | Required display name for the wedding.                                                 |
 | slug                    | String         | Unique public routing slug; do not use as authorization.                               |
+| couple                  | Object         | brideName and groomName; public display details, separate from account names.          |
+| weddingDate             | String         | Required local calendar date in YYYY-MM-DD format.                                    |
+| createdByUserId         | ObjectId       | User who created the workspace; initial Admin membership is created server-side.     |
 | timezone                | String         | IANA timezone, default Asia/Kolkata.                                                   |
 | currency                | String         | INR for V1.                                                                            |
 | venue                   | Object         | name, address, optional GeoJSON Point \[longitude, latitude\]. Used for vendor search. |
@@ -118,7 +123,7 @@ Stores the single wedding workspace and settings. Create through a controlled se
 <thead>
 <tr class="header">
 <th><p><strong>Collection rules</strong></p>
-<p>Exactly one active workspace is expected in V1. Enforce singletonKey uniqueness; the setup process must also verify the intended two Admin memberships exist before go-live.</p></th>
+<p>Many active workspaces may exist. Enforce unique slugs. The creator becomes the first Admin through the server-side onboarding operation; the partner joins as the second Admin through an invitation.</p></th>
 </tr>
 </thead>
 <tbody>
@@ -175,12 +180,26 @@ Associates a management user with the wedding and defines their role.
 <thead>
 <tr class="header">
 <th><p><strong>Collection rules</strong></p>
-<p>Unique {weddingId, userId}. A Manager cannot create, remove, demote or promote memberships. In V1, Admin-to-Admin removal or role changes are not exposed in the application.</p></th>
+<p>Unique {weddingId, userId}; at most one ACTIVE ADMIN membership per user, enforced by a partial unique index on userId where role=ADMIN and status=ACTIVE. A Manager cannot create, remove, demote or promote memberships. In V1, Admin-to-Admin removal or role changes are not exposed in the application.</p></th>
 </tr>
 </thead>
 <tbody>
 </tbody>
 </table>
+
+### 5.3.1 membershipInvitations
+Stores an invitation to join exactly one workspace. Only an active Admin can create invitations; the server selects the allowed role. The raw token is shown once to the inviter (or delivered by email when configured); only its hash is stored. On acceptance, the authenticated account email must match the normalized invited email. The invitation is single-use and expires.
+
+| **Field**             | **Type**       | **Rules / Notes**                                                 |
+|-----------------------|----------------|-------------------------------------------------------------------|
+| _id                   | ObjectId       | Invitation primary key.                                           |
+| weddingId             | ObjectId       | Required workspace scope.                                         |
+| normalizedEmail       | String         | Target account email, normalized before matching.                 |
+| role                  | Enum           | ADMIN for the partner or MANAGER for a helper.                    |
+| tokenHash             | String         | SHA-256 hash of a cryptographically random token; unique.         |
+| invitedByUserId       | ObjectId       | Active Admin who created the invitation.                          |
+| createdAt / expiresAt | Date           | Expiring invitation; use TTL cleanup after the expiry time.       |
+| acceptedAt / revokedAt| Date \| null  | Single-use acceptance or early revocation state.                  |
 
 ### 5.4 sessions
 Supports revocable management sessions. This is recommended over relying solely on long-lived client-stored tokens.
@@ -550,11 +569,13 @@ Create indexes before production data imports. Validate high-traffic queries wit
 
 | **Collection**      | **Index**                                                        | **Purpose**                                                        |
 |---------------------|------------------------------------------------------------------|--------------------------------------------------------------------|
-| weddings            | { singletonKey: 1 } UNIQUE                                       | Prevent accidental second workspace.                               |
-| weddings            | { slug: 1 } UNIQUE                                               | Resolve landing-page slug; slug is not authorization.              |
+| weddings            | { slug: 1 } UNIQUE                                               | Resolve workspace and public landing-page slugs; slug is not authorization. |
 | users               | { normalizedEmail: 1 } UNIQUE                                    | Management account login and duplicate prevention.                 |
 | memberships         | { weddingId: 1, userId: 1 } UNIQUE                               | One membership per user per wedding.                               |
+| memberships         | { userId: 1 } UNIQUE, partial on ACTIVE ADMIN                    | Prevent an account from creating or joining a second couple-owned wedding as Admin; Manager access to other weddings remains allowed. |
 | memberships         | { weddingId: 1, role: 1, status: 1 }                             | List active Admins or Managers.                                    |
+| membershipInvitations | { tokenHash: 1 } UNIQUE                                         | Resolve an invite token without storing the raw token.             |
+| membershipInvitations | { expiresAt: 1 } TTL                                             | Remove expired workspace invitations automatically.               |
 | sessions            | { sessionTokenHash: 1 } UNIQUE                                   | Resolve opaque session cookie.                                     |
 | sessions            | { expiresAt: 1 } TTL                                             | Delete expired sessions automatically.                             |
 | authTokens          | { tokenHash: 1 } UNIQUE                                          | Resolve verification/reset token.                                  |
@@ -851,7 +872,7 @@ These are capacity-planning assumptions, not performance guarantees. Validate th
 |------------------------------|-----------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | Shared guest email addresses | One normalized email maps to one primary invitee/contact. Use companions for a shared household.                            | A unique index prevents duplicates but disallows two independent primary guest records with the same email. |
 | Party-size declaration       | Guest sets a global partySize 1–5; each event RSVP has its own attendanceCount up to that value.                            | Companion names are not collected, so unique companion identity across events cannot be verified.           |
-| Admin recovery               | Exactly two Admin accounts at setup; Admin-to-Admin removal is out of scope for V1 and requires a controlled recovery path. | Avoid accidental loss of all administrator access.                                                          |
+| Admin recovery               | The workspace creator is the first Admin; the partner is invited as the other Admin. Provide a controlled recovery path. | Avoid accidental loss of all administrator access.                                                          |
 | Receipt attachments          | Optional; store files in private R2 and a key in expenses.                                                                  | If receipts are excluded, remove receiptObjectKey and related upload flow from V1.                          |
 | Guest link expiry            | Tokens remain active through wedding lifecycle unless revoked; optional explicit expiry can be configured.                  | A strict expiry that is too early can block late RSVP edits.                                                |
 | Audit retention              | Keep audit data during archive retention; prune only under an explicit deletion/retention policy.                           | Supports traceability for role, photo and expense changes.                                                  |
@@ -859,7 +880,7 @@ These are capacity-planning assumptions, not performance guarantees. Validate th
 ## Appendix A. Index Creation Examples
 Illustrative MongoDB shell syntax. Adapt collection/database names and verify indexes on a staging dataset before production rollout.
 
-> db.weddings.createIndex({ singletonKey: 1 }, { unique: true });  
+> db.weddings.createIndex({ slug: 1 }, { unique: true });
 > db.users.createIndex({ normalizedEmail: 1 }, { unique: true });  
 > db.memberships.createIndex({ weddingId: 1, userId: 1 }, { unique: true });  
 > db.sessions.createIndex({ sessionTokenHash: 1 }, { unique: true });  

@@ -2,7 +2,7 @@
 
 V1 technical architecture and implementation blueprint
 
-| **Product scope**   | Single-wedding management platform; up to 5,000 guests for planning        |
+| **Product scope**   | Many couples; one Admin wedding per account; up to 5,000 guests per wedding |
 |---------------------|----------------------------------------------------------------------------|
 | **Selected stack**  | Next.js + Node.js modular monolith, Vercel, MongoDB cluster, Cloudflare R2 |
 | **User roles**      | Admin (bride and groom), Manager (family members), Guest (no account)      |
@@ -13,7 +13,9 @@ V1 technical architecture and implementation blueprint
 
 ## Executive Summary
 
-Make My Marriage is a single-wedding web application for coordinating events, guests, event-by-event RSVPs, vendor discovery, shared photographs, the main-ceremony livestream and actual expense tracking. Its architecture is a modular monolith: one Next.js application deployed on Vercel, with server-side Route Handlers and domain modules running on Node.js. MongoDB stores structured wedding data; Cloudflare R2 stores photo objects and optional receipts.
+Make My Marriage is a multi-wedding web application where each couple creates a private workspace to plan and coordinate events, guests, event-by-event RSVPs, vendor discovery, shared photographs, the main-ceremony livestream and actual expense tracking. Its architecture is a modular monolith: one Next.js application deployed on Vercel, with server-side Route Handlers and domain modules running on Node.js. MongoDB stores structured wedding data; Cloudflare R2 stores photo objects and optional receipts.
+
+The service supports many couples overall, with one wedding website per couple. An account can hold only one active ADMIN membership and therefore cannot create another couple-owned wedding; Managers can be invited into other couples’ workspaces.
 
 The architecture is deliberately not microservices-based. A single codebase keeps feature development, testing and deployment straightforward, while module boundaries keep authorization and business rules organized. External providers are integrated through server-side adapters so the application can replace an email or vendor provider without rewriting the core domain.
 
@@ -52,7 +54,7 @@ The architecture is deliberately not microservices-based. A single codebase keep
 
 ### 1.1 In scope for V1
 
-- One wedding workspace with one wedding record and a role-based management dashboard.
+- Many couple-owned wedding workspaces across the platform, with one active Admin wedding per account. Managers may help in other workspaces.
 - Admin roles for the bride and groom. Admins can add or remove Managers; Managers cannot change Admin access or manage other Manager roles.
 - Event setup; guest records; event-specific invitations; required per-event RSVP; and event attendance totals.
 - Guest emails are mandatory for invitations and reminders. Guests do not create accounts.
@@ -65,7 +67,6 @@ The architecture is deliberately not microservices-based. A single codebase keep
 
 ### 1.2 Explicitly out of scope
 
-- Multiple wedding workspaces or a multi-tenant SaaS platform.
 - Guest accounts, guest login or WhatsApp invitations in V1.
 - Online vendor booking, vendor accounts, payments, favorites or shortlists.
 - Built-in video streaming or livestreams for every function.
@@ -77,7 +78,7 @@ The architecture is deliberately not microservices-based. A single codebase keep
 
 | **Driver**              | **Design implication**                                                                                      |
 |-------------------------|-------------------------------------------------------------------------------------------------------------|
-| One wedding, many users | One weddingId is attached to all domain records; no cross-wedding data sharing is needed in V1.             |
+| Many weddings, many users | Every wedding-owned record and request is scoped to a workspace membership; prevent cross-workspace reads and writes. |
 | Up to 5,000 guests      | Paginated lists, indexed queries, batched emails and load-tested RSVP endpoints.                            |
 | Simple guest experience | No guest account; secure bearer links for RSVP and gallery access.                                          |
 | Photo bursts            | Browser uploads directly to R2; application server handles authorization and metadata, not the photo bytes. |
@@ -233,9 +234,10 @@ Use separate collections for entities that grow independently or are queried by 
 
 | **Collection**   | **Purpose / key fields**                                                                                                          | **Important rules**                                                                                                     |
 |------------------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| weddings         | name, slug, date, venue, venueAddress, venueCoordinates, YouTube URL, lifecycleState, archivedAt                                  | V1 contains one workspace, but all domain documents still carry weddingId to prevent accidental cross-workspace access. |
+| weddings         | name, slug, couple names, date, venue, venueAddress, venueCoordinates, YouTube URL, lifecycleState, archivedAt                    | One record per couple; public slug is a locator, never authorization. Every domain record carries weddingId.            |
 | users            | name, normalizedEmail, passwordHash, emailVerifiedAt, status, createdAt                                                           | Unique index on normalizedEmail for management accounts.                                                                |
-| memberships      | weddingId, userId, role (ADMIN/MANAGER), status, invitedBy, createdAt                                                             | Unique {weddingId, userId}; role changes Admin-only. Two Admin identities are configured at setup.                      |
+| memberships      | weddingId, userId, role (ADMIN/MANAGER), status, invitedBy, createdAt                                                             | Unique {weddingId, userId}; creator becomes first Admin; partner is invited as the other Admin; role changes Admin-only. |
+| membershipInvitations | weddingId, normalizedEmail, role, tokenHash, invitedByUserId, expiresAt, acceptedAt, revokedAt                            | Token hash only, scoped to one wedding, single-use; accepting account email must match.                               |
 | events           | weddingId, name, startAt, venue fields, description, status                                                                       | Indexes on {weddingId, startAt} and status.                                                                             |
 | guests           | weddingId, name, email, normalizedEmail, contact metadata, createdBy, status                                                      | Guest email required. Duplicate matching should be case-insensitive and whitespace-normalized.                          |
 | eventInvitations | weddingId, guestId, eventId, sentAt, deliveryState, rsvpStatus, respondedAt, party-size fields                                    | Unique {weddingId, guestId, eventId}; one RSVP state per invited guest per event.                                       |
@@ -601,7 +603,7 @@ The following values are engineering planning assumptions, not user-facing hard 
 
 | **Decision**                        | **Rationale**                                                                                                      | **Trade-off**                                                                                        |
 |-------------------------------------|--------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| Modular monolith, not microservices | Lowest operational complexity for one wedding and a small V1 team.                                                 | Modules must stay well separated; later split only if real scaling/team constraints appear.          |
+| Modular monolith, not microservices | Keeps multi-workspace product development and deployment simple for a small V1 team.                                | Tenant isolation must be enforced consistently; later split only if real scaling/team constraints appear. |
 | Next.js full stack on Vercel        | Keep UI and API in one deployable codebase; Route Handlers provide the HTTP boundary \[R1\].                       | Long-running tasks should be delegated to a job runner rather than handled inline.                   |
 | MongoDB referenced entities         | Guests, events, invitations, photos and jobs are queried/updated independently and can grow separately \[R5, R6\]. | Requires deliberate indexes and explicit consistency rules.                                          |
 | Private R2 + signed URLs            | Direct uploads avoid pushing large files through app functions while preserving scoped permissions \[R3\].         | Signed URLs are bearer tokens and must expire quickly and be limited to one operation/object \[R9\]. |

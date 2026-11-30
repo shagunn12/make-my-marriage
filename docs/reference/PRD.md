@@ -2,11 +2,11 @@
 
 **Make My Marriage — V1**
 
-**Product type:** Wedding management web application
+**Product type:** Couple wedding website and planning platform
 
 **Target market:** Indian weddings
 
-**Primary users:** Bride, groom and family organizers
+**Primary users:** Bride and groom (Admins), with family Managers
 
 **Secondary users:** Invited guests and remote wedding viewers
 
@@ -16,7 +16,9 @@
 
 ### 1.1 Product Vision
 
-Make My Marriage is a simple, wedding-themed website that enables a couple and their family members to organize and manage an Indian wedding from one central place.
+Make My Marriage is a simple, wedding-themed platform where different couples can each create a private workspace to plan and manage an Indian wedding with their families.
+
+The platform serves many couples, but each couple manages one wedding website. An account may have at most one active Admin wedding; it cannot create additional wedding workspaces. A person may still be invited as a Manager to help another couple.
 
 The platform brings together event planning, guest lists, invitations, event-wise RSVPs, vendor discovery, photo sharing, livestreaming and actual expense tracking.
 
@@ -32,9 +34,9 @@ Make My Marriage aims to centralize these activities in one place while keeping 
 
 ### 1.3 Product Goals
 
-1. Provide one central workspace for managing a wedding.
+1. Give each couple one private workspace for planning and managing their wedding.
 2. Allow the bride and groom to share management responsibilities.
-3. Enable family organizers to coordinate wedding activities.
+3. Enable family Managers to coordinate wedding activities.
 4. Maintain event-specific invitations and attendance information.
 5. Simplify guest RSVP without requiring guest accounts.
 6. Allow wedding guests to contribute photographs securely.
@@ -47,16 +49,16 @@ Make My Marriage aims to centralize these activities in one place while keeping 
 
 **The platform has three user categories.**
 
-### 2.1 Managers
+### 2.1 Admins
 
-The bride and groom are the two managers of the wedding workspace.
+The bride and groom are the two Admins of the wedding workspace. They share access to the workspace and its wedding-management features.
 
-Managers have full administrative control over the wedding.
+Admins have full control over the wedding and are the only users who can add or remove Managers.
 
 **They can:**
 
 - Create, edit and manage wedding events.
-- Add, edit and remove organizers.
+- Add or remove Managers.
 - Manage guest records and event assignments.
 - Send invitations and reminders.
 - View and manage RSVP responses.
@@ -66,30 +68,30 @@ Managers have full administrative control over the wedding.
 - View and manage all expense records.
 - Configure wedding details and settings.
 
-The two manager roles must not be replaceable or removable by organizers.
+Neither Admin role can be replaced or removed by a Manager.
 
-### 2.2 Organizers
+### 2.2 Managers
 
-Organizers are family members or trusted people helping coordinate the wedding.
+Managers are family members or trusted people helping the couple coordinate the wedding.
 
 **They can:**
 
 - Create and edit events.
-- Add and remove other organizers.
-- Manage guests and event invitations.
+- Manage guest records and event assignments.
 - Send invitations and reminders.
 - View guest names, event assignments and RSVP statuses.
 - View event-wise attendance totals.
 - Access and delete photographs in the gallery.
-- Manage expense records.
-- Access the other wedding-management features granted to organizers.
+- Configure wedding livestream information.
+- Manage vendor information and expense records.
+- Update wedding details within the permissions granted by the Admins.
 
 **They cannot:**
 
-- Remove, replace or change the manager roles.
-- Gain authority over the bride and groom's manager accounts.
+- Add or remove Manager access.
+- Change, remove, or replace either Admin account.
 
-V1 permission rule: Managers and organizers have substantially the same wedding-management capabilities, except for protected manager-role administration.
+Only Admins can add or remove Managers. Managers cannot change Admin or Manager access. Both roles can manage wedding data, subject to this role boundary.
 
 ### 2.3 Guests
 
@@ -112,7 +114,7 @@ V1 permission rule: Managers and organizers have substantially the same wedding-
 - View the full guest list.
 - Delete photographs.
 - Access expense records or administrative settings.
-- Manage events or organizers.
+- Manage events or access management settings.
 
 ## 3. Functional Requirements
 
@@ -135,7 +137,7 @@ The dashboard should prioritize essential information and avoid unnecessary comp
 
 ### 3.2 Event Management
 
-The application shall allow managers and organizers to create and manage individual wedding functions.
+The application shall allow Admins and Managers to create and manage individual wedding functions.
 
 **Examples include:**
 
@@ -161,13 +163,13 @@ The application shall allow managers and organizers to create and manage individ
 - An event-specific photo gallery entry point.
 - Optional livestream information when applicable.
 
-Managers and organizers can create, edit and remove events.
+Admins and Managers can create, edit and remove events.
 
 Changes to event details should be reflected in the relevant guest invitation pages. When significant details change, the management team should be able to notify affected guests.
 
 ### 3.3 Guest List Management
 
-A dedicated guest-management section shall be available only to managers and organizers.
+A dedicated guest-management section shall be available only to Admins and Managers.
 
 **The system shall allow them to:**
 
@@ -196,7 +198,7 @@ The guest list shall not be accessible to ordinary guests.
 
 **Invitation delivery**
 
-Managers and organizers shall be able to send invitations through email.
+Admins and Managers shall be able to send invitations through email.
 
 Each invitation shall contain a personalized link that allows the guest to view their assigned functions without creating an account.
 
@@ -261,7 +263,7 @@ The application shall support both automatic and manual reminders.
 
 **Manual reminders**
 
-- Allow managers and organizers to send reminders when needed.
+- Allow Admins and Managers to send reminders when needed.
 - Allow reminders to be directed to relevant guests and events.
 
 The reminder schedule and email templates shall be configurable.
@@ -272,7 +274,7 @@ The system shall avoid sending duplicate reminders unnecessarily and maintain ba
 
 Vendor discovery shall be available on a separate page.
 
-Its purpose is to help managers and organizers find and contact nearby wedding-service providers.
+Its purpose is to help Admins and Managers find and contact nearby wedding-service providers.
 
 **Vendor categories shall include:**
 
@@ -335,7 +337,7 @@ This restriction applies to:
 - Photographs they uploaded themselves.
 - Photographs uploaded by other guests.
 
-Only managers and organizers shall have permission to delete photographs.
+Only Admins and Managers shall have permission to delete photographs.
 
 The application shall not expose administrative deletion controls on guest-facing pages.
 
@@ -374,7 +376,7 @@ Unlisted YouTube streams are accessible to anyone who obtains the link. Unlisted
 
 The application shall track actual wedding expenses rather than provide budget planning.
 
-**Managers and organizers shall be able to:**
+**Admins and Managers shall be able to:**
 
 - Add an expense.
 - Edit an expense.
@@ -462,17 +464,17 @@ Security is a core product requirement, particularly because the application con
 
 ### 5.1 Authentication and Authorization
 
-- Managers and organizers must authenticate before accessing administrative features.
+- Admins and Managers must authenticate before accessing administrative features.
 - Guest invitation links must use unpredictable, secure tokens.
 - Access to each administrative operation must be checked on the server.
 - Guests must not be able to access the management dashboard.
-- Organizers must not be able to modify or remove manager roles.
+- Only Admins can add or remove Manager access.
 - Guests must not be able to delete photos or modify expenses.
 - Sensitive information must not be exposed through publicly accessible API endpoints.
 
 ### 5.2 Guest Data
 
-- The guest list must remain private to managers and organizers.
+- The guest list must remain private to Admins and Managers.
 - Guest invitation links should expose only the relevant guest's invitation information.
 - RSVP updates must be validated against the invitation token and permitted events.
 - Invitation links should be revocable or replaceable if compromised.
@@ -483,31 +485,31 @@ Security is a core product requirement, particularly because the application con
 - Uploaded files must be validated.
 - Upload size and rate limits should be enforced.
 - File storage should prevent unauthorized administrative operations.
-- Deletion must require an authenticated manager or organizer.
+- Deletion must require an authenticated Admin or Manager.
 - Upload and deletion actions should be logged for administrative accountability.
 
 Because the gallery is accessible to anyone with its link, it should be treated as a shared-link gallery rather than a fully private, identity-verified gallery.
 
 ### 5.4 Expense Security
 
-- Expense records must be accessible only to authenticated managers and organizers.
+- Expense records must be accessible only to authenticated Admins and Managers.
 - Financial changes should be recorded in an audit history where practical.
 - The application must validate amounts and prevent invalid payment calculations.
 
 ## 6. Primary User Flows
 
-### Flow A: Wedding setup
+### Flow A: Create a wedding workspace
 
-1. The bride or groom creates the wedding workspace.
-2. The second manager is added.
-3. The managers configure wedding details and venue location.
-4. They add wedding functions.
-5. They invite family members as organizers.
-6. Organizers begin helping manage the wedding.
+1. A person creates an account and signs in.
+2. If they have not joined a wedding, they can create a wedding by entering the bride and groom names, date and venue.
+3. An account that already has an active Admin wedding is sent to that wedding and cannot create another one. The server creates the workspace and grants the creator Admin membership; role assignment is never accepted from the browser.
+4. The creator invites their partner to join as the other Admin.
+5. The couple plans their functions and invites family helpers as Managers.
+6. Each couple's wedding records remain private to users with active membership in that wedding.
 
 ### Flow B: Invite guests and collect RSVPs
 
-1. A manager or organizer adds a guest.
+1. An Admin or Manager adds a guest.
 2. They select the functions the guest is invited to.
 3. The system generates a personalized invitation link.
 4. The invitation is sent by email.
@@ -525,11 +527,11 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 4. The guest uploads photographs.
 5. The photographs become visible immediately.
 6. The guest can view gallery photographs but cannot delete them.
-7. Managers and organizers can remove unwanted photographs.
+7. Admins and Managers can remove unwanted photographs.
 
 ### Flow D: Manage wedding expenses
 
-1. A manager or organizer records an expense.
+1. An Admin or Manager records an expense.
 2. They enter the total payable and amount already paid.
 3. The system calculates the outstanding amount.
 4. The expense is included in the relevant category and dashboard totals.
@@ -544,7 +546,7 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 
 ### Flow F: Discover vendors
 
-1. A manager or organizer opens the separate vendor-discovery page.
+1. An Admin or Manager opens the separate vendor-discovery page.
 2. The website uses the wedding venue's location.
 3. Relevant nearby vendors are displayed by category.
 4. The user reviews available details.
@@ -583,9 +585,9 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 
 **Included in V1**
 
-- One wedding workspace.
-- Two managers.
-- Family organizers with restricted manager-role permissions.
+- Multiple independent wedding workspaces, one per couple.
+- Bride and groom are Admins of their own wedding workspace.
+- Family Managers who can manage wedding data but cannot change Admin or Manager access.
 - Event management.
 - Guest-list management.
 - Event-specific invitations.
@@ -605,7 +607,6 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 
 **Excluded from V1**
 
-- Multiple independent wedding workspaces.
 - Guest accounts.
 - WhatsApp invitation integration.
 - Online vendor bookings and payments.
@@ -624,16 +625,17 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 
 **Roles and access**
 
-- The bride and groom can access manager functionality.
-- Organizers can manage wedding activities and add or remove organizers.
-- Organizers cannot change the manager roles.
+- The bride and groom each have Admin access to the shared wedding workspace.
+- Admins and Managers can manage wedding activities.
+- Only Admins can add or remove Managers.
+- Managers cannot change Admin or Manager access.
 - Guests cannot access administrative pages.
 
 **Events and guests**
 
-- Managers and organizers can create events and assign guests.
+- Admins and Managers can create events and assign guests.
 - Guests can be invited to all or selected functions.
-- Managers and organizers can see guest names, event assignments, RSVP statuses and attendance totals.
+- Admins and Managers can see guest names, event assignments, RSVP statuses and attendance totals.
 - Guests cannot view the full guest list.
 
 **RSVP**
@@ -657,7 +659,7 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 - Guests can upload and view photographs through the gallery link.
 - Uploaded photographs become visible without approval.
 - Guests cannot delete photographs.
-- Only authenticated managers and organizers can delete photographs.
+- Only authenticated Admins and Managers can delete photographs.
 
 **Livestream**
 
@@ -673,7 +675,7 @@ Because the gallery is accessible to anyone with its link, it should be treated 
 
 **Expenses**
 
-- Managers and organizers can record total payable and amount paid.
+- Admins and Managers can record total payable and amount paid.
 - The system calculates the pending amount correctly.
 - Dashboard totals reflect recorded expenses.
 - No budget-setting feature is present.
@@ -692,14 +694,14 @@ The following points must remain visible during implementation.
 2. Shared gallery link: Anyone who obtains the gallery link can view and upload photographs. The application cannot guarantee that only invited guests will use the link.
 3. Unlisted livestream: YouTube unlisted status is link-based access, not strict authentication. Viewers may share the link.
 4. Email reliability: Invitation and reminder delivery depends on the chosen email service and its delivery constraints.
-5. Organizer permissions: Organizers can remove other organizers but cannot remove or replace the bride and groom as managers.
+5. Manager permissions: Managers cannot add or remove Managers or change either Admin account.
 6. Expense reporting: Paid and pending amounts must be distinguished from the total amount payable, and the dashboard must not imply that a budget exists.
 
 ## 11. V1 Success Measures
 
 **The following measures can be used to evaluate whether the product is useful:**
 
-- Managers and organizers can complete common wedding-management tasks without assistance.
+- Admins and Managers can complete common wedding-management tasks without assistance.
 - Guests can open invitations and submit RSVPs without creating accounts.
 - RSVP records and attendance counts remain consistent across functions.
 - The management team can identify outstanding guest responses.
@@ -711,12 +713,12 @@ The following points must remain visible during implementation.
 
 ## 12. Final Product Definition
 
-Make My Marriage V1 is a single-wedding management website that combines event planning, guest invitations, event-wise RSVP, family collaboration, vendor discovery, shared QR-based photography, YouTube livestreaming and actual expense tracking.
+Make My Marriage V1 serves many couples, with one private wedding website and workspace per couple. Each couple manages its own event planning, guest invitations, event-wise RSVP, family collaboration, vendor discovery, shared QR-based photography, YouTube livestreaming and actual expense tracking. A couple’s Admin account cannot create additional weddings; Managers may help other couples when invited.
 
 **The defining principles are:**
 
 - Simple for guests.
-- Flexible for family organizers.
+- Flexible for family Managers.
 - Full wedding control for the bride and groom.
 - Private administrative information.
 - Clear event-wise attendance.

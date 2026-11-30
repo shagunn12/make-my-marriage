@@ -1,127 +1,97 @@
 import Link from "next/link";
-import Image from "next/image";
+import AccountNavigation from "@/components/account-navigation";
+import { getAuthenticatedUser, listManagementMemberships } from "@/lib/auth/session";
+import BrandLockup from "@/components/brand-lockup";
 
-const information = [
+const planningAreas = [
   {
-    icon: "◷",
-    title: "Ceremony & Timings",
-    description: "Synchronized Vedic Muhurtham and evening royal reception held within the Haveli courtyards.",
-    foot: "Courtyard of Whispering Fountains",
-    kind: "schedule",
+    number: "01",
+    title: "Shape your celebration",
+    description: "Bring your wedding functions, dates, venues, and plans together in one shared workspace.",
   },
   {
-    icon: "⌖",
-    title: "Location & Arrival",
-    description: "Babaji Ka Thikana, Goner Rd, Jaipur, Rajasthan 303012. Private entrance via Royal Gate IV.",
-    foot: "Direct gate access enabled",
-    kind: "arrival",
+    number: "02",
+    title: "Plan the guest experience",
+    description: "Organize your guest list, send personal invitations, and follow RSVPs across each function.",
   },
   {
-    icon: "♧",
-    title: "Attire & Aesthetic",
-    description: "Royal Festive & Traditional Splendor. Guests are warmly invited to weave heritage textiles.",
-    foot: "Styling suite on grounds",
-    kind: "attire",
-  },
-  {
-    icon: "✈",
-    title: "Accommodations & Transit",
-    description: "Exclusive villa arrangements with high-touch airport transfers from Jaipur International (JAI).",
-    foot: "Concierge code: ROY-SINGH",
-    kind: "travel",
+    number: "03",
+    title: "Coordinate as a family",
+    description: "Plan together as a couple, then invite trusted family helpers as Managers when you’re ready.",
   },
 ];
 
-function DetailCard({ item }: { item: (typeof information)[number] }) {
-  return (
-    <article className={`detail-card detail-card-${item.kind}`}>
-      <div className="detail-icon" aria-hidden="true">{item.icon}</div>
-      <h3>{item.title}</h3>
-      <p>{item.description}</p>
-      {item.kind === "schedule" && (
-        <div className="timing-list">
-          <div><span className="gold-dot" /><p><strong>4:30 PM</strong><span>Sacred Muhurtham &amp; Pheras</span></p></div>
-          <div><span className="red-dot" /><p><strong>7:30 PM</strong><span>Varmala &amp; Imperial Banquet</span></p></div>
-        </div>
-      )}
-      {item.kind === "arrival" && (
-        <div className="detail-callouts"><span>♧ &nbsp; Valet &amp; Chauffeur Lounge</span><span>♨ &nbsp; Welcome Concierge Porters</span></div>
-      )}
-      {item.kind === "attire" && (
-        <div className="palette-row" aria-label="Recommended palette"><span>Deep Red</span><span>Warm Gold</span><span>Champagne</span></div>
-      )}
-      {item.kind === "travel" && (
-        <div className="detail-callouts"><span>▣ &nbsp; Private Chauffeur Shuttles</span><span>◉ &nbsp; 24/7 Dedicated Suite Desk</span></div>
-      )}
-      <div className="detail-foot"><span aria-hidden="true">◇</span>{item.foot}</div>
-    </article>
-  );
+export default function WeddingLandingPage() {
+  return <PlatformLandingPage />;
 }
 
-export default function WeddingLandingPage() {
+async function PlatformLandingPage() {
+  let startHref = "/signup";
+  let startLabel = "Create your wedding";
+  try {
+    const user = await getAuthenticatedUser();
+    if (user) {
+      const memberships = await listManagementMemberships(user.id);
+      const coupleWedding = memberships.find((membership) => membership.role === "ADMIN");
+      const primaryMembership = coupleWedding ?? (memberships.length === 1 ? memberships[0] : undefined);
+      startHref = memberships.length === 0 ? "/onboarding" : primaryMembership ? `/workspace/${primaryMembership.weddingSlug}` : "/workspaces";
+      startLabel = memberships.length === 0 ? "Continue wedding setup" : primaryMembership ? "Open your wedding workspace" : "Open weddings I help with";
+    }
+  } catch {
+    // Keep the public marketing page available if the account database is unavailable.
+  }
+
   return (
-    <main className="wedding-page">
-      <header className="wedding-header">
-        <Link className="wedding-brand" href="/" aria-label="Make My Marriage home">
-          <Image className="brand-logo" src="/brand.svg" alt="Make My Marriage — Wedding Concierge and Management" width={200} height={80} priority />
-        </Link>
-        <Link className="management-link" href="/login">Management Login</Link>
+    <main className="platform-page">
+      <header className="wedding-header platform-header">
+        <BrandLockup />
+        <AccountNavigation />
       </header>
 
-      <section className="wedding-hero" aria-labelledby="couple-names">
-        <div className="hero-arch" aria-hidden="true"><span>✦</span></div>
-        <p className="wedding-kicker"><i />The Wedding Celebration Of<i /></p>
-        <h1 id="couple-names"><span className="desktop-names">Aanya Roy <em>&amp;</em> Devendra Singhania</span><span className="mobile-names">Ananya <em>&amp;</em> Devendra</span></h1>
-        <p className="wedding-tagline">“Every detail, beautifully in place.”</p>
-        <div className="hero-divider" aria-hidden="true"><span /></div>
-        <div className="wedding-particulars">
-          <div className="particular-item">
-            <span className="particular-icon" aria-hidden="true">▦</span>
-            <div><small>Auspicious Date</small><strong>Saturday, November 28, 2026</strong></div>
+      <section className="platform-hero">
+        <div className="platform-hero-content">
+          <p className="wedding-kicker"><i />A shared space for your celebration<i /></p>
+          <h1>Plan your wedding,<br /><em>together.</em></h1>
+          <p className="platform-lede">From the first celebration you imagine to the last guest RSVP, keep your plans and people in one thoughtful workspace.</p>
+          <div className="hero-ctas">
+            <Link className="wedding-button primary-button" href={startHref}>{startLabel} <span aria-hidden="true">→</span></Link>
+            <Link className="wedding-button secondary-button" href="#planning">Explore the workspace</Link>
           </div>
-          <span className="particular-divider" />
-          <div className="particular-item">
-            <span className="particular-icon" aria-hidden="true">⌂</span>
-            <div><small>Palatial Sanctuary</small><strong>The Oberoi Rajvilas, Jaipur</strong></div>
-          </div>
+          <p className="platform-note">Made for couples. Ready for the people helping them.</p>
         </div>
-        <div className="hero-ctas">
-          <a className="wedding-button primary-button" href="#rsvp-inquiry">Confirm Attendance <span aria-hidden="true">→</span></a>
-          <a className="wedding-button secondary-button" href="#schedule"><span aria-hidden="true">◇</span>View Itinerary</a>
+        <div className="platform-hero-art" aria-hidden="true">
+          <div className="platform-art-arch"><span>✦</span></div>
+          <div className="platform-art-card"><small>YOUR WEDDING, TOGETHER</small><strong>Imagine it.<br />Plan it.<br /><i>Celebrate it.</i></strong><span>Couple · Family · Guests</span></div>
+          <span className="platform-art-spark platform-art-spark-one">✧</span>
+          <span className="platform-art-spark platform-art-spark-two">◇</span>
         </div>
-        <p className="mobile-concierge"><span>✦</span> Royal wedding concierge in attendance <span>✦</span></p>
       </section>
 
-      <section className="schedule-section" id="schedule">
-        <div className="section-intro">
-          <p className="wedding-kicker">Ceremonial Framework</p>
-          <h2>The Sacred Nuptials &amp; Gatherings</h2>
-          <p>A seamless celebration orchestrating classic Rajasthani court customs, sacred Vedic traditions, and elevated hospitality.</p>
+      <section className="platform-planning" id="planning">
+        <div className="platform-section-heading">
+          <p className="wedding-kicker">A private workspace for every couple</p>
+          <h2>Everything starts with your plans.</h2>
+          <p>Create a private space for your wedding, then bring in your partner, family helpers, and guests in the right way.</p>
         </div>
-        <div className="detail-grid">
-          {information.map((item) => <DetailCard key={item.kind} item={item} />)}
+        <div className="platform-feature-grid">
+          {planningAreas.map((item) => (
+            <article className="platform-feature" key={item.number}>
+              <span>{item.number}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
         </div>
-        <section className="rsvp-section" id="rsvp-inquiry" aria-labelledby="rsvp-heading">
-          <div className="rsvp-copy">
-            <p className="rsvp-deadline">⌛ &nbsp; Response requested by October 15, 2026</p>
-            <h2 id="rsvp-heading">RSVP &amp; Guest Inquiries</h2>
-            <p>Kindly confirm your presence and any personalized dietary requirements or restrictions (Jain, Satvik, Gluten-Free) to ensure seamless hospitality.</p>
-            <div className="contact-row"><span>✉ &nbsp; concierge@makemymarriage.com</span><span>☎ &nbsp; +91 (0) 141 268 0101</span></div>
-          </div>
-          <div className="rsvp-form-preview">
-            <div className="form-grid">
-              <label>Full Name<input placeholder="Your name" disabled /></label>
-              <label>Party Size<select disabled defaultValue="1"><option value="1">1 Guest</option></select></label>
-              <label className="dietary-field">Dietary &amp; Sanctuary Preferences<input placeholder="e.g. Pure Vegetarian, Satvik, Nut Allergy" disabled /></label>
-            </div>
-            <div className="form-footer"><span>◇ &nbsp; Personal invitation required to RSVP</span><button type="button" disabled>Send RSVP</button></div>
-          </div>
-        </section>
+        <div className="platform-roles">
+          <span><b>Admins</b> · The bride and groom</span>
+          <span><b>Managers</b> · Helpers invited by the couple</span>
+          <span><b>Guests</b> · Join through their personal invitation</span>
+        </div>
       </section>
 
-      <footer className="wedding-footer">
-        <div className="footer-main"><strong>Make My Marriage <span>•</span></strong><span>Royal Wedding Concierge</span><p>Private Concierge Desk: <a href="mailto:concierge@makemymarriage.com">concierge@makemymarriage.com</a></p></div>
-        <div className="footer-bottom"><span>Design preview · sample wedding details</span><span>Sanctuary of royal elegance &amp; discretion</span></div>
+      <footer className="platform-footer">
+        <strong>Make My Marriage <span>•</span></strong>
+        <span>A calmer way to plan the day you’ll remember.</span>
       </footer>
     </main>
   );
