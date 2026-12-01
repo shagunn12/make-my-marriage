@@ -34,7 +34,7 @@ async function PlatformLandingPage() {
       const memberships = await listManagementMemberships(user.id);
       const coupleWedding = memberships.find((membership) => membership.role === "ADMIN");
       const primaryMembership = coupleWedding ?? (memberships.length === 1 ? memberships[0] : undefined);
-      startHref = memberships.length === 0 ? "/onboarding" : primaryMembership ? `/workspace/${primaryMembership.weddingSlug}` : "/workspaces";
+      startHref = memberships.length === 0 ? "/onboarding" : primaryMembership ? primaryMembership.role === "ADMIN" ? `/workspace/${primaryMembership.weddingSlug}/dashboard` : `/workspace/${primaryMembership.weddingSlug}` : "/workspaces";
       startLabel = memberships.length === 0 ? "Continue wedding setup" : primaryMembership ? "Open your wedding workspace" : "Open weddings I help with";
     }
   } catch {

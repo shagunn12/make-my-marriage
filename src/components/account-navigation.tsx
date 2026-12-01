@@ -19,7 +19,7 @@ export default async function AccountNavigation() {
       <AccountNavigationActions
         displayName={user.displayName}
         role={role}
-        workspaceHref={memberships.length === 0 ? "/onboarding" : primaryMembership ? `/workspace/${primaryMembership.weddingSlug}` : "/workspaces"}
+        workspaceHref={memberships.length === 0 ? "/onboarding" : primaryMembership ? primaryMembership.role === "ADMIN" ? `/workspace/${primaryMembership.weddingSlug}/dashboard` : `/workspace/${primaryMembership.weddingSlug}` : "/workspaces"}
         workspaceLabel={memberships.length === 0 ? "Create wedding" : primaryMembership ? "Wedding workspace" : "Weddings"}
       />
     );

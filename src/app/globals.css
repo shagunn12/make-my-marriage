@@ -357,6 +357,94 @@ a { color: inherit; }
 .dashboard-area-card .coming-soon-badge { min-height: 22px; padding: 0 8px; position: absolute; top: 14px; right: 13px; font-size: 7px; }
 .dashboard-area-card h2 { margin: 23px 0 6px; color: var(--regal-dark); font: 500 21px/1.1 var(--serif); }
 .dashboard-area-card p { margin: 0; color: var(--muted); font: 400 10px/1.55 var(--sans); }
+
+/* Admin dashboard, based on the Stitch desktop and mobile screens. */
+.admin-dashboard { --admin-ink: #3f2026; --admin-muted: #70585a; --admin-line: #eadfce; --admin-paper: var(--paper); --admin-gold: var(--gold); --admin-red: var(--regal); --admin-red-dark: var(--regal-dark); min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0,1fr); background: var(--admin-paper); color: var(--admin-ink); font-family: var(--sans); }
+.admin-sidebar { width: 252px; padding: 27px 17px 18px; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 30; border-right: 1px solid var(--admin-line); background: #fff; }
+.admin-brand { padding: 0 8px 26px; border-bottom: 1px solid var(--admin-line); }
+.admin-brand .brand-lockup { gap: 9px; }
+.admin-brand .brand-lockup-mark { width: 38px; height: 38px; }
+.admin-brand .brand-lockup-copy strong { color: var(--regal-dark); font-size: 16px; }
+.admin-brand .brand-lockup-copy > span { color: #9c8a73; font-size: 9px; }
+.admin-brand > span { display: block; padding: 8px 0 0 47px; color: var(--admin-muted); font: 600 8px/1.3 var(--label); letter-spacing: .14em; }
+.admin-nav-caption { margin: 27px 11px 10px; color: #9a9187; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.admin-nav { display: grid; gap: 4px; }
+.admin-nav-item { min-height: 42px; padding: 0 11px; display: flex; align-items: center; gap: 12px; border-radius: 5px; color: #746c62; text-decoration: none; font-size: 12px; font-weight: 500; }
+.admin-nav-item.is-active { background: #f8eceb; color: var(--regal); font-weight: 700; }
+.admin-nav-item.is-disabled { cursor: default; opacity: .76; }
+.admin-nav-item small { margin-left: auto; color: #a28a61; font-size: 8px; }
+.admin-sidebar-bottom { margin-top: auto; padding: 17px 5px 0; border-top: 1px solid var(--admin-line); }
+.admin-sidebar-couple { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.admin-avatar-mark,.admin-user-avatar { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #f4e9d7; color: #765b35; font: 600 12px "EB Garamond", Georgia, serif; }
+.admin-sidebar-couple > span:last-child,.admin-user > span:last-child { min-width: 0; display: grid; gap: 3px; }
+.admin-sidebar-couple strong { overflow: hidden; color: var(--admin-ink); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-sidebar-couple small { color: var(--admin-muted); font-size: 9px; }
+.admin-sidebar .account-signout { margin: 15px 0 0 46px; padding: 0; border: 0; background: transparent; color: var(--regal); font: 600 9px var(--label); text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+.admin-sidebar .account-signout:disabled { opacity: .6; }
+.admin-main { min-width: 0; grid-column: 2; }
+.admin-topbar { height: 70px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--admin-line); background: rgba(255,255,255,.88); }
+.admin-breadcrumb { display: flex; align-items: center; gap: 12px; color: #a39a8f; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.admin-breadcrumb b { color: #c9c0b4; font-weight: 400; }
+.admin-breadcrumb strong { color: #534b42; font-size: 11px; letter-spacing: .02em; }
+.admin-top-actions { display: flex; align-items: center; gap: 9px; }
+.admin-icon-button { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: 50%; background: transparent; color: #71685d; cursor: pointer; }
+.admin-icon-button:disabled { color: #aaa197; cursor: default; }
+.admin-top-divider { height: 28px; width: 1px; margin: 0 8px; background: var(--admin-line); }
+.admin-user { display: flex; align-items: center; gap: 9px; }
+.admin-user-avatar { width: 34px; height: 34px; background: var(--gold-wash); color: var(--regal); font-family: var(--sans); font-size: 12px; }
+.admin-user strong { font-size: 10px; }
+.admin-user small { color: #9b8c77; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.admin-content { width: min(100%, 1440px); margin: 0 auto; padding: 33px 36px 18px; }
+.admin-welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.admin-eyebrow { margin: 0 0 7px; color: #9a8059; font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+.admin-welcome-row h1 { margin: 0; color: var(--regal-dark); font: 500 clamp(32px,3vw,42px)/1.08 "EB Garamond", Georgia, serif; }
+.admin-wedding-meta { margin: 10px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: #786e62; font-size: 11px; }
+.admin-wedding-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.admin-wedding-meta svg { color: #a38960; }
+.admin-wedding-meta i { height: 15px; width: 1px; background: #d9d0c4; }
+.admin-header-actions { display: flex; gap: 9px; }
+.admin-header-actions button { min-height: 38px; padding: 0 13px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--gold); border-radius: 4px; background: var(--regal); color: white; font: 600 10px var(--label); }
+.admin-header-actions button.admin-outline-action { background: white; color: var(--regal); border-color: var(--gold); }
+.admin-header-actions button:disabled { opacity: .84; cursor: default; }
+.admin-header-actions button span { color: #f4dca8; font-size: 8px; font-weight: 500; }
+.admin-header-actions .admin-outline-action span { color: var(--gold-deep); }
+.admin-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
+.admin-stat-card { min-height: 145px; padding: 16px 17px; position: relative; display: grid; align-content: start; gap: 7px; border: 1px solid var(--admin-line); border-radius: 5px; background: white; }
+.admin-stat-icon { width: 31px; height: 31px; margin-bottom: 2px; display: grid; place-items: center; border-radius: 5px; background: var(--gold-wash); color: var(--regal); }
+.admin-stat-label { color: #80766b; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.admin-stat-card strong { color: #3d342b; font: 500 27px/1 "EB Garamond", Georgia, serif; }
+.admin-stat-card small { color: #a0978d; font-size: 9px; line-height: 1.45; }
+.admin-dashboard-grid { margin-top: 15px; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(250px,.8fr); gap: 15px; }
+.admin-panel { min-width: 0; padding: 20px; border: 1px solid var(--admin-line); border-radius: 5px; background: white; }
+.admin-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-panel-heading h2 { margin: 0; color: var(--regal-dark); font: 500 22px/1.05 "EB Garamond", Georgia, serif; }
+.admin-panel-heading .admin-eyebrow { margin-bottom: 5px; font-size: 8px; }
+.admin-text-action { padding: 5px 0; display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--regal); font: 600 9px var(--label); }
+.admin-text-action:disabled { opacity: .65; }
+.admin-empty-state { min-height: 210px; padding: 28px 12px 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.admin-empty-icon { width: 45px; height: 45px; display: grid; place-items: center; border: 1px solid rgba(197,160,89,.55); border-radius: 50%; background: var(--gold-wash); color: var(--regal); }
+.admin-empty-state > strong { margin-top: 12px; color: #51473d; font: 500 18px "EB Garamond", Georgia, serif; }
+.admin-empty-state p { max-width: 330px; margin: 6px 0 12px; color: #91877c; font-size: 10px; line-height: 1.6; }
+.admin-empty-state button { padding: 7px 10px; border: 1px solid rgba(197,160,89,.55); border-radius: 3px; background: #fffdfa; color: var(--regal); font: 600 8px var(--label); }
+.admin-participation-panel { min-height: 290px; }
+.admin-participation-empty { min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.admin-ring { width: 114px; height: 114px; display: grid; place-items: center; border: 8px solid #f2ede5; border-right-color: #d9c7a8; border-radius: 50%; }
+.admin-ring span { color: #66523b; font: 500 24px "EB Garamond", Georgia, serif; }
+.admin-participation-empty p { max-width: 250px; margin: 13px auto 10px; color: #91877c; font-size: 10px; line-height: 1.6; }
+.admin-soon-note { color: #a1875f; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.admin-action-panel { grid-column: 2; grid-row: 2; }
+.admin-count-pill { min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #f5f1e9; color: #856c48; font-size: 10px; }
+.admin-clear-state { margin-top: 16px; padding: 14px; display: flex; align-items: flex-start; gap: 11px; border: 1px solid rgba(197,160,89,.4); border-radius: 4px; background: #fffaf0; }
+.admin-clear-state > span { width: 23px; height: 23px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #f4e7c9; color: var(--regal); font-size: 13px; }
+.admin-clear-state strong { color: var(--regal-dark); font-size: 11px; }
+.admin-clear-state p { margin: 3px 0 0; color: #806c5a; font-size: 9px; line-height: 1.5; }
+.admin-next-step { margin-top: 13px; padding: 12px 14px; display: grid; gap: 4px; border-left: 2px solid #c6a76f; background: #fbf7f0; }
+.admin-next-step > span { color: #a1875f; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.admin-next-step strong { color: #5c4a32; font: 500 16px "EB Garamond", Georgia, serif; }
+.admin-next-step p { margin: 0; color: #8c8174; font-size: 9px; line-height: 1.5; }
+.admin-dashboard-footer { padding: 19px 0 3px; display: flex; justify-content: space-between; color: #a79e92; font-size: 8px; }
+.admin-dashboard-footer span:first-child { font-weight: 700; letter-spacing: .12em; }
+.admin-menu-button,.admin-mobile-drawer,.admin-drawer-backdrop,.admin-bottom-nav { display: none; }
 .setup-card { width: min(100%, 620px); }
 .wedding-setup-form { text-align: left; }
 .setup-name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -406,4 +494,153 @@ a { color: inherit; }
   .dashboard-title-row { align-items: flex-start; flex-direction: column; gap: 13px; }
   .dashboard-title-row h1 { font-size: 36px; }
   .dashboard-area-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1120px) {
+  .admin-dashboard { grid-template-columns: 220px minmax(0,1fr); }
+  .admin-sidebar { width: 220px; }
+  .admin-content { padding-right: 24px; padding-left: 24px; }
+  .admin-topbar { padding: 0 24px; }
+  .admin-welcome-row { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .admin-dashboard { display: block; padding-bottom: 68px; }
+  .admin-sidebar { display: none; }
+  .admin-main { min-height: 100vh; }
+  .admin-topbar { height: 58px; padding: 0 13px; gap: 9px; }
+  .admin-menu-button { display: inline-grid; width: 32px; height: 32px; flex: 0 0 auto; }
+  .admin-breadcrumb { margin-right: auto; gap: 7px; font-size: 7px; }
+  .admin-breadcrumb strong { font-size: 9px; }
+  .admin-top-actions { gap: 2px; }
+  .admin-search-button,.admin-top-divider,.admin-user > span:last-child { display: none; }
+  .admin-top-actions .admin-icon-button { width: 31px; height: 31px; }
+  .admin-user-avatar { width: 31px; height: 31px; }
+  .admin-content { padding: 25px 16px 18px; }
+  .admin-welcome-row { gap: 15px; margin-bottom: 18px; }
+  .admin-eyebrow { font-size: 8px; }
+  .admin-welcome-row h1 { font-size: clamp(29px,8vw,37px); }
+  .admin-wedding-meta { align-items: flex-start; flex-direction: column; gap: 7px; font-size: 10px; }
+  .admin-wedding-meta i { display: none; }
+  .admin-header-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.admin-header-actions button { min-height: 39px; padding: 0 8px; justify-content: center; gap: 5px; font-size: 9px; }
+  .admin-header-actions button span { font-size: 7px; }
+  .admin-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .admin-stat-card { min-height: 132px; padding: 12px; gap: 6px; }
+  .admin-stat-icon { width: 28px; height: 28px; }
+  .admin-stat-label { font-size: 7px; letter-spacing: .06em; }
+  .admin-stat-card strong { font-size: 25px; }
+  .admin-stat-card small { font-size: 8px; }
+  .admin-dashboard-grid { margin-top: 11px; grid-template-columns: 1fr; gap: 10px; }
+  .admin-panel { padding: 16px; }
+  .admin-panel-heading h2 { font-size: 21px; }
+  .admin-text-action { font-size: 8px; }
+  .admin-empty-state { min-height: 195px; }
+  .admin-participation-panel { min-height: 0; }
+  .admin-participation-empty { min-height: 205px; }
+  .admin-action-panel { grid-column: auto; grid-row: auto; }
+  .admin-dashboard-footer { padding-bottom: 10px; gap: 8px; font-size: 7px; }
+  .admin-mobile-drawer { width: min(300px,85vw); padding: 20px 16px; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 52; background: white; box-shadow: 14px 0 40px rgba(45,35,25,.12); transform: translateX(-110%); transition: transform .22s ease; }
+  .admin-mobile-drawer.is-open { transform: translateX(0); }
+  .admin-mobile-drawer .admin-brand { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 18px; }
+  .admin-mobile-drawer .admin-brand > span { display: none; }
+  .admin-mobile-drawer .admin-nav-caption { margin-top: 22px; }
+  .admin-mobile-drawer .admin-sidebar-bottom { margin-top: auto; }
+  .admin-drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 51; border: 0; background: rgba(35,29,23,.36); }
+  .admin-bottom-nav { min-height: 62px; padding: 5px 6px max(5px,env(safe-area-inset-bottom)); display: flex; align-items: stretch; justify-content: space-around; position: fixed; inset: auto 0 0; z-index: 40; border-top: 1px solid var(--admin-line); background: rgba(255,255,255,.97); }
+  .admin-bottom-nav > * { min-width: 0; flex: 1; display: grid; align-content: center; justify-items: center; gap: 3px; position: relative; border: 0; background: transparent; color: #8b7375; text-decoration: none; font: 500 8px var(--label); }
+  .admin-bottom-nav > * > svg { width: 17px; height: 17px; }
+  .admin-bottom-nav > .is-active { color: var(--regal); font-weight: 700; }
+  .admin-bottom-nav > * > small { position: absolute; top: 0; right: 7px; color: #ac9877; font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-mobile-drawer { transition: none; }
+}
+
+.sr-only { width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; position: absolute; }
+.tasks-route-page { min-height: 100vh; background: var(--paper); color: var(--text); }
+.tasks-route-header { min-height: 78px; padding: 10px max(24px, calc((100vw - 1260px) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.tasks-route-header .brand-lockup-mark { width: 44px; height: 44px; }
+.tasks-route-header .brand-lockup-copy strong { color: var(--regal-dark); }
+.tasks-route-account { display: flex; align-items: center; gap: 18px; }
+.tasks-route-account > span { display: grid; gap: 3px; text-align: right; }
+.tasks-route-account strong { color: var(--regal-dark); font-size: 11px; }
+.tasks-route-account small { color: var(--gold-deep); font: 600 8px var(--label); letter-spacing: .08em; }
+.tasks-route-account .account-signout { min-height: 34px; padding: 0 11px; border: 1px solid var(--gold); border-radius: 3px; background: transparent; color: var(--regal); font: 600 9px var(--label); text-transform: uppercase; cursor: pointer; }
+.tasks-route-content { width: min(100% - 48px, 900px); margin: 0 auto; padding: 38px 0 64px; }
+.tasks-route-back { color: var(--regal); text-decoration: none; font: 600 10px var(--label); }
+.tasks-route-intro { margin: 27px 0 22px; }
+.tasks-route-intro h1 { margin: 0; color: var(--regal-dark); font: 500 clamp(36px,5vw,54px)/1.05 var(--serif); }
+.tasks-route-intro > p:last-child { margin: 8px 0 0; color: var(--muted); font: 400 13px/1.6 var(--sans); }
+.wedding-tasks { grid-column: 1 / -1; min-width: 0; }
+.wedding-tasks-full { padding: 24px; border-color: var(--line); }
+.wedding-tasks-preview { padding: 18px; }
+.wedding-tasks-heading { align-items: center; margin-bottom: 17px; }
+.wedding-tasks-heading h2 { color: var(--regal-dark); font: 500 24px/1.08 var(--serif); }
+.wedding-tasks-full .wedding-tasks-heading h2 { font-size: 28px; }
+.wedding-tasks-summary { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+.wedding-task-total { padding: 5px 9px; border: 1px solid rgba(197,160,89,.55); border-radius: 3px; background: var(--gold-wash); color: var(--gold-deep); font: 600 8px var(--label); text-transform: uppercase; }
+.wedding-task-form { display: grid; grid-template-columns: minmax(0,1fr) 145px auto; gap: 8px; }
+.wedding-tasks-full .wedding-task-form { grid-template-columns: minmax(0,1fr) 170px auto; }
+.wedding-task-form input,.wedding-task-edit input { min-width: 0; min-height: 39px; padding: 0 11px; border: 1px solid #e3d8c6; border-radius: 3px; background: #fff; color: var(--text); font: 400 11px var(--sans); }
+.wedding-task-form input:focus,.wedding-task-edit input:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+.wedding-task-form input::placeholder { color: #958a7d; }
+.wedding-task-form button,.wedding-task-edit button { min-height: 39px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 3px; background: var(--regal); color: white; font: 600 9px var(--label); cursor: pointer; }
+.wedding-task-form button:disabled,.wedding-task-edit button:disabled { opacity: .6; cursor: wait; }
+.wedding-task-filters { margin: 17px 0 2px; display: flex; gap: 5px; border-bottom: 1px solid var(--line); }
+.wedding-task-filters button { padding: 8px 11px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: 600 9px var(--label); cursor: pointer; }
+.wedding-task-filters button.is-selected { border-bottom-color: var(--regal); color: var(--regal); }
+.wedding-task-error { margin: 11px 0 0; color: #9a1b30; font-size: 10px; }
+.wedding-task-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.wedding-task-row { min-height: 61px; padding: 10px 3px; display: grid; grid-template-columns: 22px minmax(0,1fr) auto; align-items: center; gap: 11px; border-bottom: 1px solid #f0e9de; }
+.wedding-task-check { width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid #c5a059; border-radius: 50%; background: white; color: var(--regal); font-size: 12px; cursor: pointer; }
+.wedding-task-row.is-completed .wedding-task-check { background: var(--gold-wash); }
+.wedding-task-copy { min-width: 0; display: grid; gap: 4px; }
+.wedding-task-copy strong { overflow-wrap: anywhere; color: var(--text); font-size: 11px; font-weight: 500; }
+.wedding-task-row.is-completed .wedding-task-copy strong { color: #8c8074; text-decoration: line-through; }
+.wedding-task-copy small { color: #978a7b; font-size: 9px; }
+.wedding-task-actions { display: flex; gap: 8px; }
+.wedding-task-actions button { padding: 5px 3px; border: 0; background: transparent; color: var(--regal); font: 600 8px var(--label); cursor: pointer; }
+.wedding-task-actions button:last-child { color: #877c72; }
+.wedding-task-actions button:disabled { opacity: .5; }
+.wedding-task-edit { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0,1fr) 145px auto auto; gap: 7px; }
+.wedding-task-edit input { min-height: 34px; font-size: 10px; }
+.wedding-task-edit button { min-height: 34px; padding: 0 10px; }
+.wedding-task-edit button.wedding-task-cancel { border-color: #e5dccd; background: white; color: var(--muted); }
+.wedding-tasks-empty { min-height: 155px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.wedding-tasks-empty > span { color: var(--gold); font-size: 18px; }
+.wedding-tasks-empty strong { margin-top: 5px; color: var(--regal-dark); font: 500 19px var(--serif); }
+.wedding-tasks-empty p { max-width: 390px; margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.wedding-tasks-preview .wedding-task-form { grid-template-columns: minmax(0,1fr) 112px auto; }
+.wedding-tasks-preview .wedding-task-form input { min-height: 35px; padding: 0 8px; font-size: 9px; }
+.wedding-tasks-preview .wedding-task-form button { min-height: 35px; padding: 0 8px; font-size: 8px; }
+.wedding-tasks-preview .wedding-task-row { min-height: 51px; grid-template-columns: 20px minmax(0,1fr); gap: 8px; }
+.wedding-tasks-preview .wedding-task-actions { display: none; }
+.wedding-tasks-preview .wedding-task-copy strong { font-size: 10px; }
+.wedding-tasks-preview .wedding-task-copy small { font-size: 8px; }
+.wedding-tasks-preview .wedding-task-check { width: 18px; height: 18px; }
+.wedding-tasks-preview .wedding-tasks-empty { min-height: 100px; padding: 12px; }
+.wedding-tasks-preview .wedding-tasks-empty strong { font-size: 16px; }
+
+@media (max-width: 760px) {
+  .tasks-route-header { min-height: 65px; padding: 7px 14px; }
+  .tasks-route-header .brand-lockup-mark { width: 36px; height: 36px; }
+  .tasks-route-header .brand-lockup-copy strong { font-size: 13px; }
+  .tasks-route-header .brand-lockup-copy > span { font-size: 8px; }
+  .tasks-route-account { gap: 7px; }
+  .tasks-route-account > span { display: none; }
+  .tasks-route-account .account-signout { min-height: 32px; padding: 0 8px; font-size: 8px; }
+  .tasks-route-content { width: min(100% - 32px, 900px); padding: 27px 0 44px; }
+  .tasks-route-intro { margin: 22px 0 16px; }
+  .tasks-route-intro > p:last-child { font-size: 11px; }
+  .wedding-tasks-full { padding: 15px; }
+  .wedding-tasks-heading h2,.wedding-tasks-full .wedding-tasks-heading h2 { font-size: 23px; }
+  .wedding-task-form,.wedding-tasks-full .wedding-task-form { grid-template-columns: minmax(0,1fr) 114px; }
+  .wedding-task-form input:first-of-type { grid-column: 1 / -1; }
+  .wedding-task-edit { grid-template-columns: minmax(0,1fr) 120px; }
+  .wedding-task-edit button { grid-row: 2; }
+  .wedding-task-row { gap: 8px; }
+  .wedding-task-actions { gap: 5px; }
+  .wedding-task-actions button { font-size: 7px; }
+  .wedding-tasks-preview .wedding-task-form { grid-template-columns: minmax(0,1fr) 106px; }
+  .wedding-tasks-preview .wedding-task-form input:first-of-type { grid-column: 1 / -1; }
 }

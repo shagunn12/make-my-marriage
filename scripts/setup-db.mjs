@@ -69,6 +69,9 @@ if (!uri || !databaseName) {
       { key: { weddingId: 1, status: 1, expenseDate: -1 }, name: "ix_expenses_wedding_date" },
       { key: { weddingId: 1, status: 1, category: 1, expenseDate: -1 }, name: "ix_expenses_wedding_category_date" },
     ],
+    tasks: [
+      { key: { weddingId: 1, status: 1, dueDate: 1, createdAt: -1 }, name: "ix_tasks_wedding_status_due_created" },
+    ],
     emailJobs: [
       { key: { idempotencyKey: 1 }, name: "uq_email_jobs_idempotency_key", unique: true },
       { key: { status: 1, nextAttemptAt: 1, createdAt: 1 }, name: "ix_email_jobs_due" },

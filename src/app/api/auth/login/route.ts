@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
     await createSession(user._id);
     const coupleWedding = memberships.find((membership) => membership.role === "ADMIN");
     const workspaceHref = coupleWedding
-      ? `/workspace/${coupleWedding.weddingSlug}`
+      ? `/workspace/${coupleWedding.weddingSlug}/dashboard`
       : memberships.length === 1 ? `/workspace/${memberships[0].weddingSlug}` : memberships.length > 1 ? "/workspaces" : "/onboarding";
     return Response.json({ ok: true, workspaceHref }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

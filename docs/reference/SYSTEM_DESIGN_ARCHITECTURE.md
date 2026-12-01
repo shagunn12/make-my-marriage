@@ -185,7 +185,7 @@ Inside Next.js, prefer Server Components for read-heavy pages where appropriate 
 
 | **Module**     | **Responsibilities**                                                         | **Primary data**                            |
 |----------------|------------------------------------------------------------------------------|---------------------------------------------|
-| auth           | Login/logout, password reset, sessions, bootstrap and email verification.    | users, memberships, authTokens              |
+| auth           | Login/logout, sessions, bootstrap and email verification; password reset is future scope. | users, memberships, authTokens              |
 | access-control | Admin/Manager policies; guest-link capability checks.                        | memberships, invitationTokens, galleryLinks |
 | wedding        | Wedding identity, venue, theme, lifecycle, archive/delete controls.          | weddings                                    |
 | events         | Create/edit/remove functions; event dates and venue details.                 | events                                      |

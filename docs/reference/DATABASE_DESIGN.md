@@ -87,6 +87,7 @@ The diagram below shows the main references. Dashed or optional relationships re
 | guestAccessTokens   | Personalized guest invitation / RSVP link token hashes.     | Can rotate/revoke over time.                   |
 | galleryLinks        | Main-gallery and event-specific QR/link capability tokens.  | One or more links per scope.                   |
 | photos              | Photo metadata and R2 object keys.                          | Largest growing collection.                    |
+| tasks               | Shared wedding planning checklist.                          | One per Admin-created task; wedding-scoped.     |
 | expenses            | Total payable and paid amount per expense.                  | One per expense/bill in V1.                    |
 | emailJobs           | Durable queue for invitations and reminders.                | One per outbound message.                      |
 | emailProviderEvents | Deduplicated provider delivery/bounce webhooks.             | One per provider event.                        |
@@ -228,7 +229,7 @@ Supports revocable management sessions. This is recommended over relying solely 
 </table>
 
 ### 5.5 authTokens
-Short-lived tokens for account verification and password reset. Not used for guest RSVP links.
+Short-lived account tokens. V1 uses email-verification tokens; password-reset tokens are reserved for a future release. Not used for guest RSVP links.
 
 | **Field**             | **Type**     | **Rules / Notes**                     |
 |-----------------------|--------------|---------------------------------------|
@@ -429,6 +430,23 @@ Stores metadata and state for photos whose bytes are stored in Cloudflare R2.
 <tbody>
 </tbody>
 </table>
+
+### 5.11.1 tasks
+
+Stores the couple's shared to-do items. Every record belongs to one wedding and is queried only after the server validates the caller's active Admin membership.
+
+| **Field** | **Type** | **Rules / Notes** |
+|---|---|---|
+| `_id` | ObjectId | Task primary key. |
+| `weddingId` | ObjectId | Required reference to `weddings._id`; all reads and writes include this scope. |
+| `title` | String | Required, trimmed, 2–140 characters. |
+| `dueDate` | String | null | Optional local calendar date in `YYYY-MM-DD` format. |
+| `status` | Enum | `OPEN` or `COMPLETED`. |
+| `createdByUserId` | ObjectId | Admin who added the task. |
+| `completedAt` | Date | null | Set when completed; cleared when reopened. |
+| `createdAt` / `updatedAt` | Date | Required timestamps. |
+
+**Index:** `{weddingId: 1, status: 1, dueDate: 1, createdAt: -1}` supports wedding-scoped task listing. The V1 UI allows Admins to remove their wedding's tasks; Managers cannot list or mutate tasks.
 
 ### 5.12 expenses
 Tracks bill-level total payable and amount paid. V1 deliberately does not store a separate payment transaction history.

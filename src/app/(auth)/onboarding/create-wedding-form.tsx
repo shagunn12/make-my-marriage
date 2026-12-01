@@ -26,7 +26,7 @@ export default function CreateWeddingForm() {
         setError(result.error ?? "We couldn’t create the wedding workspace. Please try again.");
         return;
       }
-      router.push(`/workspace/${result.slug}`);
+      router.push(`/workspace/${result.slug}/dashboard`);
       router.refresh();
     } catch {
       setError("We couldn’t reach the server. Check your connection and try again.");

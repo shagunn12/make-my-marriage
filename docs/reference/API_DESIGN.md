@@ -210,8 +210,8 @@ All paths below are relative to \`/api/v1\`. “Management” means Admin or Man
 | POST       | /auth/login                | Public        | Validate email/password, rate-limit attempts, create management session.         |
 | POST       | /auth/logout               | Authenticated | Revoke current session and clear cookie.                                         |
 | GET        | /auth/me                   | Authenticated | Return current user and wedding membership role, if any.                         |
-| POST       | /auth/password/forgot      | Public        | Queue password-reset email; response should not reveal whether the email exists. |
-| POST       | /auth/password/reset       | Public        | Consume single-use reset token and set a new password.                           |
+| POST       | /auth/password/forgot      | Public        | Future release only; self-service password recovery is out of V1 scope.           |
+| POST       | /auth/password/reset       | Public        | Future release only; self-service password recovery is out of V1 scope.           |
 | POST       | /auth/password/change      | Authenticated | Change password after verifying current password.                                |
 
 ### 5.3 Wedding onboarding and workspace selection
@@ -285,6 +285,19 @@ The create request never accepts a role, userId, or weddingId. A partial unique 
 | GET        | /gallery/photos/{photoId}/view-url        | Gallery session or Management | Return a short-lived read URL for an active photo after event/gallery authorization.                                                |
 | GET        | /management/photos                        | Management                    | List photos across events with filters and moderation/deletion metadata.                                                            |
 | DELETE     | /management/photos/{photoId}              | Management                    | Delete photo logically, enqueue R2 object deletion, and write audit event.                                                          |
+
+### 5.8.1 Wedding tasks — current App Router implementation
+
+The first implementation uses the existing unversioned Next.js route-handler convention. Admin access is checked against the signed-in user's ACTIVE membership; clients never submit `weddingId`.
+
+| **Method** | **Path** | **Access** | **Purpose / behavior** |
+|---|---|---|---|
+| GET | `/api/workspace/{slug}/tasks` | Admin only | List wedding-scoped tasks. |
+| POST | `/api/workspace/{slug}/tasks` | Admin only | Create a task with title and optional `dueDate` (`YYYY-MM-DD`). |
+| PATCH | `/api/workspace/{slug}/tasks/{taskId}` | Admin only | Edit title/due date or set status to `OPEN` or `COMPLETED`. |
+| DELETE | `/api/workspace/{slug}/tasks/{taskId}` | Admin only | Remove a task only when it belongs to the authorized wedding. |
+
+State-changing requests require same-origin validation. Managers receive no task access until their task permissions are agreed.
 
 ### 5.9 Expenses
 

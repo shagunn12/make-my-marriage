@@ -135,6 +135,16 @@ The application shall provide a central dashboard for the wedding management tea
 
 The dashboard should prioritize essential information and avoid unnecessary complexity.
 
+#### 3.1.1 Shared wedding tasks
+
+The Admin workspace shall provide a shared checklist for tasks the couple needs to complete while planning the wedding.
+
+- Admins can add, edit, complete, reopen, and remove tasks.
+- A task has a short title and an optional due date.
+- The couple sees the same wedding task list; every read and mutation must use the server-validated wedding membership.
+- The V1 task list is Admin-only. Manager access and assignment are deferred until Manager task permissions are defined.
+- The dashboard shall show a short list of open tasks and link to the full list.
+
 ### 3.2 Event Management
 
 The application shall allow Admins and Managers to create and manage individual wedding functions.
@@ -471,6 +481,8 @@ Security is a core product requirement, particularly because the application con
 - Only Admins can add or remove Manager access.
 - Guests must not be able to delete photos or modify expenses.
 - Sensitive information must not be exposed through publicly accessible API endpoints.
+
+**V1 account recovery scope:** Self-service “Forgot password” and password reset are intentionally excluded from V1. Email verification, secure password storage, sign-in protections, and session security remain in scope. Account recovery for a user who forgets their password will require a separate post-V1 product decision.
 
 ### 5.2 Guest Data
 

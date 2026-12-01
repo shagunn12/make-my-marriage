@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedUser, getManagementMembership } from "@/lib/auth/session";
 import LogoutButton from "@/components/logout-button";
@@ -12,6 +11,7 @@ export default async function WeddingWorkspacePage({ params }: {
   if (!user) redirect(`/login?returnTo=${encodeURIComponent(`/workspace/${slug}`)}`);
   const membership = await getManagementMembership(user.id, slug);
   if (!membership) notFound();
+  if (membership.role === "ADMIN") redirect(`/workspace/${slug}/dashboard`);
 
   return (
     <main className="workspace-page">
@@ -31,23 +31,11 @@ export default async function WeddingWorkspacePage({ params }: {
           <article><span>Venue</span><strong>{membership.venueName}</strong><small>{membership.venueAddress}</small></article>
           <article><span>Your role</span><strong>{membership.role}</strong></article>
         </div>
-        {membership.role === "ADMIN" ? (
-          <div className="workspace-dashboard-card">
-            <div>
-              <p className="auth-eyebrow">For the couple</p>
-              <h2>Your planning dashboard</h2>
-              <p>Bring your wedding plans together and keep track of what’s next.</p>
-            </div>
-            <span className="coming-soon-badge">Coming soon</span>
-            <Link href={`/workspace/${slug}/dashboard`} aria-label="Open the Admin dashboard preview">Preview dashboard <span aria-hidden="true">→</span></Link>
-          </div>
-        ) : (
-          <div className="workspace-next-step">
+        <div className="workspace-next-step">
             <span className="coming-soon-badge">Coming soon</span>
             <strong>Helper workspace</strong>
             <p>Your shared wedding details are here. Manager planning tools will be added as the workspace grows.</p>
-          </div>
-        )}
+        </div>
 
         <section className="workspace-tools" aria-labelledby="workspace-tools-heading">
           <div className="workspace-tools-heading">
