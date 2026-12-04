@@ -16,7 +16,7 @@ export default async function WeddingWorkspacePage({ params }: {
   return (
     <main className="workspace-page">
       <header className="workspace-header">
-        <BrandLockup href={`/workspace/${slug}`} />
+        <BrandLockup />
         <div className="workspace-user"><span>{user.displayName}<small>{membership.role}</small></span><LogoutButton /></div>
       </header>
       <section className="workspace-content workspace-overview">

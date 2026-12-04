@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthenticatedUser, getManagementMembership } from "@/lib/auth/session";
 import AdminDashboard from "@/components/admin-dashboard";
 import { listWeddingTasks } from "@/lib/tasks/repository";
+import { listWeddingEvents } from "@/lib/events/repository";
+import { getGuestSummary } from "@/lib/guests/repository";
 
 export default async function AdminDashboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -20,7 +22,11 @@ export default async function AdminDashboardPage({ params }: { params: Promise<{
     venueName: membership.venueName,
     venueAddress: membership.venueAddress,
   };
-  const tasks = await listWeddingTasks(membership.weddingId);
+  const [tasks, events, guestSummary] = await Promise.all([
+    listWeddingTasks(membership.weddingId),
+    listWeddingEvents(membership.weddingId),
+    getGuestSummary(membership.weddingId),
+  ]);
 
-  return <AdminDashboard userName={user.displayName} wedding={weddingDetails} initialTasks={tasks} />;
+  return <AdminDashboard userName={user.displayName} wedding={weddingDetails} initialTasks={tasks} initialEvents={events} guestSummary={guestSummary} />;
 }

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import BrandLockup from "@/components/brand-lockup";
 import LogoutButton from "@/components/logout-button";
 import WeddingTasks from "@/components/wedding-tasks";
+import type { WeddingEvent } from "@/lib/events/repository";
 import type { WeddingTask } from "@/lib/tasks/repository";
 
 type IconName = "dashboard" | "tasks" | "calendar" | "guests" | "rsvp" | "gallery" | "vendors" | "expenses" | "people" | "settings" | "search" | "bell" | "location" | "arrow" | "menu";
@@ -19,6 +20,7 @@ type AdminDashboardWedding = {
   venueName: string;
   venueAddress: string;
 };
+type AdminGuestSummary = { invited: number; total: number; replies: number; totalEventInvitations: number; confirmed: number };
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
@@ -42,17 +44,17 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-const navigation: { label: string; icon: IconName; available?: boolean }[] = [
-  { label: "Dashboard", icon: "dashboard", available: true },
-  { label: "Tasks", icon: "tasks", available: true },
-  { label: "Events & schedule", icon: "calendar" },
-  { label: "Guest list", icon: "guests" },
-  { label: "Invitations & RSVPs", icon: "rsvp" },
-  { label: "Gallery", icon: "gallery" },
-  { label: "Vendors", icon: "vendors" },
-  { label: "Expenses", icon: "expenses" },
-  { label: "People & access", icon: "people" },
-  { label: "Wedding settings", icon: "settings" },
+const navigation: { label: string; icon: IconName; href: "dashboard" | "tasks" | "events" | "guests"; available?: boolean }[] = [
+  { label: "Dashboard", icon: "dashboard", href: "dashboard", available: true },
+  { label: "Tasks", icon: "tasks", href: "tasks", available: true },
+  { label: "Events & schedule", icon: "calendar", href: "events", available: true },
+  { label: "Guest list", icon: "guests", href: "guests", available: true },
+  { label: "Invitations & RSVPs", icon: "rsvp", href: "events" },
+  { label: "Gallery", icon: "gallery", href: "events" },
+  { label: "Vendors", icon: "vendors", href: "events" },
+  { label: "Expenses", icon: "expenses", href: "events" },
+  { label: "People & access", icon: "people", href: "events" },
+  { label: "Wedding settings", icon: "settings", href: "events" },
 ];
 
 function formatDate(value: string) {
@@ -61,36 +63,45 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
-function Navigation({ weddingSlug, mobile = false, onNavigate }: { weddingSlug: string; mobile?: boolean; onNavigate?: () => void }) {
+export function WorkspaceNavigation({ weddingSlug, activeItem, mobile = false, onNavigate }: { weddingSlug: string; activeItem: "Dashboard" | "Tasks" | "Events & schedule" | "Guest list"; mobile?: boolean; onNavigate?: () => void }) {
   return <nav className={mobile ? "admin-nav admin-nav-mobile" : "admin-nav"} aria-label="Wedding workspace">
-    {navigation.map((item) => item.available ? (
-      <Link key={item.label} className={`admin-nav-item${item.label === "Dashboard" ? " is-active" : ""}`} href={item.label === "Tasks" ? `/workspace/${weddingSlug}/tasks` : `/workspace/${weddingSlug}/dashboard`} onClick={onNavigate}><Icon name={item.icon}/><span>{item.label}</span></Link>
-    ) : (
-      <span key={item.label} className="admin-nav-item is-disabled" aria-disabled="true" title="Coming soon"><Icon name={item.icon}/><span>{item.label}</span><small>Soon</small></span>
-    ))}
+    {navigation.map((item) => item.available ? <Link key={item.label} className={`admin-nav-item${item.label === activeItem ? " is-active" : ""}`} href={`/workspace/${weddingSlug}/${item.href}`} aria-current={item.label === activeItem ? "page" : undefined} onClick={onNavigate}><Icon name={item.icon}/><span>{item.label}</span></Link> : <span key={item.label} className="admin-nav-item is-disabled" aria-disabled="true" title="Coming soon"><Icon name={item.icon}/><span>{item.label}</span><small>Soon</small></span>)}
   </nav>;
 }
 
-export default function AdminDashboard({ userName, wedding, initialTasks }: { userName: string; wedding: AdminDashboardWedding; initialTasks: WeddingTask[] }) {
+export function WorkspaceBottomNavigation({ weddingSlug, activeItem }: { weddingSlug: string; activeItem: "Dashboard" | "Tasks" | "Events & schedule" | "Guest list" }) {
+  const items: { label: string; icon: IconName; href: string; available: boolean }[] = [
+    { label: "Home", icon: "dashboard", href: "dashboard", available: true },
+    { label: "Tasks", icon: "tasks", href: "tasks", available: true },
+    { label: "Events", icon: "calendar", href: "events", available: true },
+    { label: "Guests", icon: "guests", href: "guests", available: true },
+    { label: "RSVPs", icon: "rsvp", href: "events", available: false },
+  ];
+  return <nav className="admin-bottom-nav" aria-label="Quick navigation">{items.map((item) => {
+    const active = item.label === (activeItem === "Dashboard" ? "Home" : activeItem === "Events & schedule" ? "Events" : activeItem === "Guest list" ? "Guests" : activeItem);
+    return item.available ? <Link key={item.label} className={active ? "is-active" : ""} href={`/workspace/${weddingSlug}/${item.href}`} aria-current={active ? "page" : undefined}><Icon name={item.icon}/><span>{item.label}</span></Link> : <span key={item.label}><Icon name={item.icon}/><span>{item.label}</span><small>Soon</small></span>;
+  })}</nav>;
+}
+
+export default function AdminDashboard({ userName, wedding, initialTasks, initialEvents, guestSummary }: { userName: string; wedding: AdminDashboardWedding; initialTasks: WeddingTask[]; initialEvents: WeddingEvent[]; guestSummary: AdminGuestSummary }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const couple = `${wedding.brideName} & ${wedding.groomName}`;
   const place = [wedding.venueName, wedding.venueAddress].filter(Boolean).join(" · ") || "Venue details to be added";
 
   return <main className="admin-dashboard" id="dashboard">
     <aside className="admin-sidebar">
-      <div className="admin-brand"><BrandLockup href={`/workspace/${wedding.weddingSlug}/dashboard`}/><span>WEDDING WORKSPACE</span></div>
+      <div className="admin-brand"><BrandLockup/><span>WEDDING WORKSPACE</span></div>
       <p className="admin-nav-caption">YOUR WORKSPACE</p>
-      <Navigation weddingSlug={wedding.weddingSlug}/>
+      <WorkspaceNavigation weddingSlug={wedding.weddingSlug} activeItem="Dashboard"/>
       <div className="admin-sidebar-bottom">
         <div className="admin-sidebar-couple"><span className="admin-avatar-mark">{wedding.brideName.slice(0,1)}{wedding.groomName.slice(0,1)}</span><span><strong>{couple}</strong><small>Admin workspace</small></span></div>
-        <LogoutButton/>
       </div>
     </aside>
 
     {menuOpen && <button className="admin-drawer-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)}/>}
     {menuOpen && <aside className="admin-mobile-drawer is-open" aria-label="Mobile workspace menu">
-      <div className="admin-brand"><BrandLockup href={`/workspace/${wedding.weddingSlug}/dashboard`}/><button className="admin-icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button></div>
-      <p className="admin-nav-caption">YOUR WORKSPACE</p><Navigation weddingSlug={wedding.weddingSlug} mobile onNavigate={() => setMenuOpen(false)}/>
+      <div className="admin-brand"><BrandLockup/><button className="admin-icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button></div>
+      <p className="admin-nav-caption">YOUR WORKSPACE</p><WorkspaceNavigation weddingSlug={wedding.weddingSlug} activeItem="Dashboard" mobile onNavigate={() => setMenuOpen(false)}/>
       <div className="admin-sidebar-bottom"><div className="admin-sidebar-couple"><span className="admin-avatar-mark">{wedding.brideName.slice(0,1)}{wedding.groomName.slice(0,1)}</span><span><strong>{couple}</strong><small>Admin workspace</small></span></div><LogoutButton/></div>
     </aside>}
 
@@ -98,30 +109,30 @@ export default function AdminDashboard({ userName, wedding, initialTasks }: { us
       <header className="admin-topbar">
         <button className="admin-icon-button admin-menu-button" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Icon name="menu"/></button>
         <div className="admin-breadcrumb"><span>YOUR WORKSPACE</span><b>/</b><strong>Dashboard</strong></div>
-        <div className="admin-top-actions"><button className="admin-icon-button admin-search-button" aria-label="Search (coming soon)" disabled><Icon name="search"/></button><button className="admin-icon-button" aria-label="Notifications (coming soon)" disabled><Icon name="bell"/></button><span className="admin-top-divider"/><span className="admin-user"><span className="admin-user-avatar">{userName.slice(0,1).toUpperCase()}</span><span><strong>{userName}</strong><small>ADMIN</small></span></span></div>
+        <div className="admin-top-actions"><button className="admin-icon-button admin-search-button" aria-label="Search (coming soon)" disabled><Icon name="search"/></button><button className="admin-icon-button" aria-label="Notifications (coming soon)" disabled><Icon name="bell"/></button><span className="admin-top-divider"/><span className="admin-user"><span className="admin-user-avatar">{userName.slice(0,1).toUpperCase()}</span><span><strong>{userName}</strong><small>ADMIN</small></span></span><LogoutButton/></div>
       </header>
 
       <div className="admin-content">
         <section className="admin-welcome-row">
           <div><p className="admin-eyebrow">YOUR WEDDING AT A GLANCE</p><h1>{couple}</h1><p className="admin-wedding-meta"><span><Icon name="calendar" size={16}/>{formatDate(wedding.weddingDate)}</span><i/><span><Icon name="location" size={16}/>{place}</span></p></div>
-          <div className="admin-header-actions"><button disabled title="Event planning is coming soon">Plan an event <span>Coming soon</span></button><button className="admin-outline-action" disabled title="Announcements are coming soon">Share an update <span>Coming soon</span></button></div>
+          <div className="admin-header-actions"><Link className="admin-plan-event-link" href={`/workspace/${wedding.weddingSlug}/events`}>Plan an event</Link><button className="admin-outline-action" disabled title="Announcements are coming soon">Share an update <span>Coming soon</span></button></div>
         </section>
 
         <section className="admin-stat-grid" aria-label="Planning overview">
-          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="guests"/></span><span className="admin-stat-label">GUESTS INVITED</span><strong>—</strong><small>Available when guest planning opens</small></article>
-          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="rsvp"/></span><span className="admin-stat-label">RSVP PROGRESS</span><strong>—</strong><small>Responses will appear here</small></article>
-          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="people"/></span><span className="admin-stat-label">CONFIRMED GUESTS</span><strong>—</strong><small>Based on guest responses</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="guests"/></span><span className="admin-stat-label">GUESTS INVITED</span><strong>{guestSummary.invited}</strong><small>{guestSummary.total} {guestSummary.total === 1 ? "guest" : "guests"} in your list</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="rsvp"/></span><span className="admin-stat-label">RSVP PROGRESS</span><strong>{guestSummary.replies} / {guestSummary.totalEventInvitations}</strong><small>Function replies received</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="people"/></span><span className="admin-stat-label">CONFIRMED GUESTS</span><strong>{guestSummary.confirmed}</strong><small>Across accepted functions</small></article>
           <article className="admin-stat-card"><span className="admin-stat-icon"><Icon name="expenses"/></span><span className="admin-stat-label">WEDDING SPEND</span><strong>—</strong><small>Available when expenses open</small></article>
         </section>
 
         <section className="admin-dashboard-grid">
-          <article className="admin-panel admin-events-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">THE CELEBRATION</p><h2>Upcoming functions</h2></div><button disabled className="admin-text-action">View schedule <Icon name="arrow" size={15}/></button></div><div className="admin-empty-state"><span className="admin-empty-icon"><Icon name="calendar" size={23}/></span><strong>Your wedding functions will live here</strong><p>Add ceremonies, dates, times, and venues when event planning is available.</p><button disabled>Event planning · Coming soon</button></div></article>
-          <article className="admin-panel admin-participation-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">YOUR PEOPLE</p><h2>Guest participation</h2></div></div><div className="admin-participation-empty"><div className="admin-ring" aria-hidden="true"><span>—</span></div><p>Guest and RSVP insights will appear once you start inviting people.</p><span className="admin-soon-note">GUEST PLANNING · COMING SOON</span></div></article>
+          <article className="admin-panel admin-events-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">THE CELEBRATION</p><h2>Upcoming functions</h2></div><Link href={`/workspace/${wedding.weddingSlug}/events`} className="admin-text-action">View schedule <Icon name="arrow" size={15}/></Link></div>{initialEvents.length === 0 ? <div className="admin-empty-state"><span className="admin-empty-icon"><Icon name="calendar" size={23}/></span><strong>Your wedding functions will live here</strong><p>Add ceremonies, dates, times, and venues to build your wedding timeline.</p><Link href={`/workspace/${wedding.weddingSlug}/events`} className="admin-event-cta">Plan your first event <Icon name="arrow" size={14}/></Link></div> : <ul className="admin-upcoming-events">{initialEvents.slice(0, 3).map((event) => <li key={event.id}><span className="event-date-mark" aria-hidden="true">✦</span><span><strong>{event.name}</strong><small>{event.startAt ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(event.startAt)) : "Date to be confirmed"}</small></span></li>)}</ul>}</article>
+          <article className="admin-panel admin-participation-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">YOUR PEOPLE</p><h2>Guest participation</h2></div><Link href={`/workspace/${wedding.weddingSlug}/guests`} className="admin-text-action">Guest list <Icon name="arrow" size={15}/></Link></div><div className="admin-participation-empty"><div className="admin-ring" aria-hidden="true"><span>{guestSummary.replies}</span></div><p>{guestSummary.total === 0 ? "Add guests and send their personal invitations to start collecting replies." : `${guestSummary.replies} replies across ${guestSummary.totalEventInvitations} function invitations. ${guestSummary.confirmed} guest places are confirmed so far.`}</p>{guestSummary.total === 0 && <Link href={`/workspace/${wedding.weddingSlug}/guests`} className="admin-event-cta">Add your guests <Icon name="arrow" size={14}/></Link>}</div></article>
           <WeddingTasks workspaceSlug={wedding.weddingSlug} initialTasks={initialTasks} mode="preview"/>
         </section>
         <footer className="admin-dashboard-footer"><span>MAKE MY MARRIAGE</span><span>Made for planning this celebration together.</span></footer>
       </div>
-      <nav className="admin-bottom-nav" aria-label="Quick navigation"><Link className="is-active" href={`/workspace/${wedding.weddingSlug}/dashboard`}><Icon name="dashboard"/><span>Home</span></Link><Link href={`/workspace/${wedding.weddingSlug}/tasks`}><Icon name="tasks"/><span>Tasks</span></Link><span><Icon name="calendar"/><span>Events</span><small>Soon</small></span><span><Icon name="guests"/><span>Guests</span><small>Soon</small></span><span><Icon name="rsvp"/><span>RSVPs</span><small>Soon</small></span></nav>
+      <WorkspaceBottomNavigation weddingSlug={wedding.weddingSlug} activeItem="Dashboard"/>
     </div>
   </main>;
 }

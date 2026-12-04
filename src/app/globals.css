@@ -277,6 +277,13 @@ a { color: inherit; }
 .platform-art-card strong { color: var(--regal-dark); font: 500 37px/.98 var(--serif); }
 .platform-art-card strong i { color: var(--gold-deep); font-weight: 400; }
 .platform-art-card > span { color: var(--muted); font: 500 8px/1.4 var(--label); letter-spacing: .11em; text-transform: uppercase; }
+.platform-wedding-photo { position: absolute; z-index: 1; border: 6px solid #fffdfa; background-position: center; background-size: cover; box-shadow: 0 24px 55px rgba(63,32,38,.2); }
+.platform-wedding-photo-main { width: min(72%, 330px); height: 380px; top: 30px; left: 8%; border-radius: 170px 170px 7px 7px; background-image: linear-gradient(180deg, rgba(44,24,19,.02), rgba(44,24,19,.08)), url("/wedding-celebration-main.jpg"); background-position: center 48%; }
+.platform-wedding-photo-detail { width: 165px; height: 190px; right: 1%; bottom: 5px; border-radius: 3px; transform: rotate(5deg); background-image: url("/wedding-celebration-detail.jpg"); background-position: center; }
+.platform-photo-caption { width: 160px; padding: 8px 9px; display: grid; gap: 3px; position: absolute; z-index: 2; right: 17%; bottom: 20px; border: 1px solid rgba(197,160,89,.6); background: rgba(255,253,250,.96); box-shadow: 0 12px 30px rgba(63,32,38,.12); }
+.platform-photo-caption span { color: var(--gold-deep); font: 700 5px var(--label); letter-spacing: .12em; }
+.platform-photo-caption strong { color: var(--regal-dark); font: 500 12px/1.08 var(--serif); }
+.platform-photo-caption i { color: var(--gold-deep); font-weight: 400; }
 .platform-art-spark { position: absolute; color: var(--gold); }
 .platform-art-spark-one { top: 60px; right: 14%; font-size: 31px; }
 .platform-art-spark-two { bottom: 60px; left: 3%; font-size: 24px; }
@@ -403,10 +410,11 @@ a { color: inherit; }
 .admin-wedding-meta svg { color: #a38960; }
 .admin-wedding-meta i { height: 15px; width: 1px; background: #d9d0c4; }
 .admin-header-actions { display: flex; gap: 9px; }
-.admin-header-actions button { min-height: 38px; padding: 0 13px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--gold); border-radius: 4px; background: var(--regal); color: white; font: 600 10px var(--label); }
+.admin-header-actions button,.admin-plan-event-link { min-height: 38px; padding: 0 13px; display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--gold); border-radius: 4px; background: var(--regal); color: white; font: 600 10px var(--label); text-decoration: none; }
 .admin-header-actions button.admin-outline-action { background: white; color: var(--regal); border-color: var(--gold); }
 .admin-header-actions button:disabled { opacity: .84; cursor: default; }
 .admin-header-actions button span { color: #f4dca8; font-size: 8px; font-weight: 500; }
+.admin-plan-event-link span { color: #f4dca8; font-size: 8px; font-weight: 500; }
 .admin-header-actions .admin-outline-action span { color: var(--gold-deep); }
 .admin-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
 .admin-stat-card { min-height: 145px; padding: 16px 17px; position: relative; display: grid; align-content: start; gap: 7px; border: 1px solid var(--admin-line); border-radius: 5px; background: white; }
@@ -575,6 +583,12 @@ a { color: inherit; }
 .wedding-tasks-full { padding: 24px; border-color: var(--line); }
 .wedding-tasks-preview { padding: 18px; }
 .wedding-tasks-heading { align-items: center; margin-bottom: 17px; }
+.wedding-task-progress { margin: -5px 0 15px; display: grid; gap: 6px; color: var(--admin-muted); font-size: 9px; }
+.wedding-task-progress > div { display: flex; justify-content: space-between; }
+.wedding-task-progress progress { width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 99px; appearance: none; background: #f1e8da; }
+.wedding-task-progress progress::-webkit-progress-bar { border-radius: 99px; background: #f1e8da; }
+.wedding-task-progress progress::-webkit-progress-value { border-radius: 99px; background: var(--gold); }
+.wedding-task-progress progress::-moz-progress-bar { border-radius: 99px; background: var(--gold); }
 .wedding-tasks-heading h2 { color: var(--regal-dark); font: 500 24px/1.08 var(--serif); }
 .wedding-tasks-full .wedding-tasks-heading h2 { font-size: 28px; }
 .wedding-tasks-summary { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
@@ -643,4 +657,135 @@ a { color: inherit; }
   .wedding-task-actions button { font-size: 7px; }
   .wedding-tasks-preview .wedding-task-form { grid-template-columns: minmax(0,1fr) 106px; }
   .wedding-tasks-preview .wedding-task-form input:first-of-type { grid-column: 1 / -1; }
+}
+
+.tasks-workspace .admin-content { max-width: 1160px; }
+.tasks-workspace .tasks-route-intro { margin: 2px 0 22px; }
+.tasks-workspace .tasks-route-intro h1 { margin: 5px 0 0; color: var(--admin-red-dark); font: 500 clamp(32px,4vw,45px)/1.05 var(--serif); }
+.tasks-workspace .tasks-route-intro > p:last-child { margin: 8px 0 0; color: var(--admin-muted); font-size: 12px; line-height: 1.6; }
+.admin-dashboard .admin-top-actions .account-signout { margin-left: 4px; padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--regal); font: 600 8px var(--label); text-transform: uppercase; cursor: pointer; }
+.tasks-workspace .admin-nav-item > svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tasks-workspace .admin-nav-item > span { flex: 1; }
+.tasks-workspace .admin-bottom-nav > * > svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) {
+  .tasks-workspace .admin-content { padding-bottom: 86px; }
+  .tasks-workspace .tasks-route-intro { margin-top: 0; }
+  .tasks-workspace .tasks-route-intro h1 { font-size: clamp(30px,8vw,38px); }
+  .tasks-workspace .admin-topbar { justify-content: space-between; }
+  .tasks-workspace .admin-top-actions { gap: 6px; }
+  .tasks-workspace .admin-user > span:last-child { display: none; }
+  .admin-dashboard .admin-top-actions .account-signout { padding-left: 3px; font-size: 7px; }
+}
+
+.event-planner { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr); gap: 16px; align-items: start; }
+.event-create-panel,.event-list-panel { padding: 22px; }
+.event-form-hint { margin: 7px 0 0; color: var(--admin-muted); font-size: 11px; line-height: 1.55; }
+.event-suggestions { margin: 18px 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.event-suggestions button { min-height: 31px; padding: 0 11px; border: 1px solid #e9ddca; border-radius: 999px; background: #fffdfa; color: #715c4d; font: 500 9px var(--label); cursor: pointer; }
+.event-suggestions button.is-selected,.event-suggestions button:hover { border-color: var(--gold); background: var(--gold-wash); color: var(--regal); }
+.event-suggestions button.is-custom { border-style: dashed; }
+.event-create-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.event-create-form label { display: grid; gap: 6px; color: var(--admin-ink); font: 600 9px var(--label); }
+.event-create-form label span { color: var(--admin-muted); font-weight: 400; }
+.event-create-form input,.event-create-form textarea { width: 100%; min-width: 0; min-height: 39px; padding: 9px 10px; border: 1px solid #e3d8c6; border-radius: 3px; background: white; color: var(--text); font: 400 11px var(--sans); }
+.event-create-form textarea { resize: vertical; }
+.event-create-form input:focus,.event-create-form textarea:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+.event-description-field { grid-column: 1 / -1; }
+.event-create-form .wedding-button { justify-self: start; min-height: 38px; cursor: pointer; }
+.event-create-form .wedding-button:disabled { opacity: .6; cursor: wait; }
+.event-form-actions { display: flex; align-items: center; gap: 12px; }
+.event-cancel-edit,.event-row-actions button { padding: 5px 0; border: 0; background: transparent; color: var(--regal); font: 600 9px var(--label); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.event-cancel-edit:disabled,.event-row-actions button:disabled { opacity: .55; cursor: wait; }
+.event-row-actions { margin-top: 4px; display: flex; gap: 13px; }
+.event-row-actions .event-remove-action { color: #8b3f3e; }
+.event-timezone-note { align-self: center; margin: 0; color: var(--admin-muted); font-size: 9px; }
+.event-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.event-list li { min-width: 0; padding: 13px 0; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid #f0e9de; }
+.event-date-mark { width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(197,160,89,.5); border-radius: 50%; background: var(--gold-wash); color: var(--gold-deep); font-size: 11px; }
+.event-list-copy { min-width: 0; display: grid; gap: 4px; }
+.event-list-copy strong { color: var(--admin-ink); font: 500 15px var(--serif); }
+.event-list-copy span,.event-list-copy small { color: var(--admin-muted); font-size: 9px; line-height: 1.4; }
+.event-list-copy p { margin: 2px 0 0; color: #806c5a; font-size: 10px; line-height: 1.5; }
+.event-status { margin-left: auto; padding: 4px 7px; border-radius: 999px; background: var(--gold-wash); color: var(--gold-deep); font: 700 7px var(--label); text-transform: uppercase; }
+.admin-upcoming-events { margin: 12px 0 0; padding: 0; list-style: none; }
+.admin-upcoming-events li { padding: 11px 0; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #f0e9de; }
+.admin-upcoming-events li > span:last-child { display: grid; gap: 4px; }
+.admin-upcoming-events strong { color: var(--admin-ink); font: 500 14px var(--serif); }
+.admin-upcoming-events small { color: var(--admin-muted); font-size: 9px; }
+.admin-event-cta { margin-top: 11px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--gold); color: var(--regal); text-decoration: none; font: 600 9px var(--label); }
+.guest-management-grid { display: grid; grid-template-columns: minmax(280px,.9fr) minmax(0,1.1fr); gap: 16px; align-items: start; }
+.guest-create-panel,.guest-list-panel { padding: 22px; }
+.guest-create-form { margin-top: 18px; display: grid; gap: 13px; }
+.guest-create-form > label,.guest-delivery-notice label { display: grid; gap: 6px; color: var(--admin-ink); font: 600 9px var(--label); }
+.guest-create-form input:not([type="checkbox"]),.guest-create-form select,.guest-delivery-notice input { width: 100%; min-height: 39px; padding: 9px 10px; border: 1px solid #e3d8c6; border-radius: 3px; background: white; color: var(--text); font: 400 11px var(--sans); }
+.guest-create-form input:focus,.guest-create-form select:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+.guest-event-choices { margin: 0; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid #e3d8c6; }
+.guest-event-choices legend { padding: 0 4px; color: var(--admin-ink); font: 600 9px var(--label); }
+.guest-event-choices label { padding: 7px 9px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #eee4d6; border-radius: 3px; color: #715c4d; font: 500 9px var(--sans); cursor: pointer; }
+.guest-event-choices input { accent-color: var(--regal); }
+.guest-create-form .wedding-button { justify-self: start; min-height: 38px; cursor: pointer; }
+.guest-create-form .wedding-button:disabled { opacity: .55; cursor: not-allowed; }
+.guest-create-notice { margin: 0; color: #42624e; font-size: 11px; line-height: 1.5; }
+.guest-general-message { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border: 1px solid #d8e5d8; background: #f8fbf7; color: #42624e; font-size: 11px; line-height: 1.5; }
+.guest-general-message.is-error { border-color: #ecd7d2; background: #fff9f7; color: #9a4d43; }
+.guest-delivery-notice { margin-top: 16px; padding: 13px; display: grid; gap: 10px; border: 1px solid #d8e5d8; background: #f8fbf7; }
+.guest-delivery-notice.is-failed { border-color: #ecd7d2; background: #fff9f7; }
+.guest-delivery-notice p { margin: 0; color: var(--admin-ink); font-size: 11px; line-height: 1.5; }
+.guest-delivery-notice input { font-size: 9px; }
+.guest-delivery-notice > button,.guest-invite-actions button { justify-self: start; padding: 8px 10px; border: 1px solid var(--gold); background: white; color: var(--regal); font: 600 8px var(--label); text-transform: uppercase; cursor: pointer; }
+.wedding-guest-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.wedding-guest-list > li { padding: 13px 0; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid #f0e9de; }
+.guest-avatar-mark { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--gold-wash); color: var(--regal); font: 600 12px var(--serif); }
+.wedding-guest-copy { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.wedding-guest-copy strong { color: var(--admin-ink); font: 500 15px var(--serif); }
+.wedding-guest-copy > span,.wedding-guest-copy small { overflow-wrap: anywhere; color: var(--admin-muted); font-size: 9px; line-height: 1.45; }
+.wedding-guest-copy .guest-event-summary { color: #8a7048; }
+.guest-invite-actions { display: grid; justify-items: end; gap: 8px; }
+.guest-delivery-status { color: #83786b; font: 700 7px var(--label); text-transform: uppercase; }
+.guest-delivery-status.sent { color: #42624e; }
+.guest-delivery-status.failed { color: #9a4d43; }
+.guest-invite-actions button:disabled { opacity: .5; cursor: wait; }
+.guest-invite-actions .guest-remove-button { padding: 3px 0; border: 0; background: transparent; color: #9a4d43; font: 600 8px var(--label); text-decoration: underline; cursor: pointer; }
+.guest-list-footnote { margin: 14px 0 0; color: var(--admin-muted); font-size: 9px; line-height: 1.5; }
+.guest-invitation-page { min-height: 100vh; padding: 0 18px 24px; background: var(--paper); }
+.guest-invitation-header { max-width: 980px; margin: 0 auto; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.guest-invitation-content { max-width: 760px; margin: 46px auto 30px; padding: clamp(24px,5vw,54px); border: 1px solid var(--line); background: var(--surface); box-shadow: 0 22px 60px rgba(58,25,31,.08); text-align: center; }
+.guest-invitation-content > .wedding-kicker { justify-content: center; }
+.guest-invitation-content h1 { margin: 18px 0 10px; color: var(--regal-dark); font: 500 clamp(38px,7vw,68px)/1.02 var(--serif); }
+.guest-invitation-welcome,.guest-invitation-date,.guest-invitation-venue { margin: 8px 0; color: var(--muted); font: 400 14px/1.6 var(--sans); }
+.guest-invitation-date { color: var(--gold-deep); }
+.guest-invitation-rule { width: 100%; margin: 26px 0 16px; display: flex; align-items: center; gap: 12px; color: var(--gold); }
+.guest-invitation-rule::before,.guest-invitation-rule::after { height: 1px; flex: 1; content: ""; background: var(--line); }
+.guest-invitation-content h2 { margin: 0; color: var(--regal-dark); font: 500 30px var(--serif); }
+.guest-invitation-help,.guest-invitation-empty { color: var(--muted); font: 400 12px/1.6 var(--sans); }
+.guest-event-list { margin-top: 20px; display: grid; gap: 12px; text-align: left; }
+.guest-event-card { padding: 18px; border: 1px solid var(--line); background: #fffefd; }
+.guest-event-card h3 { margin: 5px 0 9px; color: var(--regal-dark); font: 500 23px var(--serif); }
+.guest-event-card > p:not(.admin-eyebrow) { margin: 5px 0; color: var(--muted); font: 400 11px/1.5 var(--sans); }
+.guest-event-card fieldset { margin: 16px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; border: 0; }
+.guest-event-card legend,.guest-party-size { margin-bottom: 8px; color: var(--admin-ink); font: 600 9px var(--label); }
+.guest-event-card fieldset label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font: 400 11px var(--sans); }
+.guest-event-card input { accent-color: var(--regal); }
+.guest-party-size { display: flex; align-items: center; gap: 10px; }
+.guest-party-size select { min-height: 34px; padding: 5px 10px; border: 1px solid var(--line); background: white; }
+.guest-rsvp-actions { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
+.guest-rsvp-actions .wedding-button { min-height: 36px; cursor: pointer; }
+.guest-rsvp-actions span { color: #42624e; font: 600 9px var(--sans); }
+.guest-rsvp-error { color: #9a4d43; font-size: 11px; }
+.guest-invitation-footer { max-width: 980px; margin: 0 auto; color: var(--muted); font: 500 8px var(--label); letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .platform-wedding-photo-main { width: 245px; height: 300px; top: 18px; left: 4%; border-radius: 130px 130px 7px 7px; }
+  .platform-wedding-photo-detail { width: 110px; height: 135px; right: 0; bottom: 0; }
+  .platform-photo-caption { width: 145px; right: 10%; bottom: 7px; padding: 7px 8px; }
+  .platform-photo-caption strong { font-size: 11px; }
+  .event-planner { grid-template-columns: 1fr; }
+  .event-create-panel,.event-list-panel { padding: 16px; }
+  .event-create-form { grid-template-columns: 1fr; }
+  .event-description-field { grid-column: 1; }
+  .event-timezone-note { align-self: start; }
+  .guest-management-grid { grid-template-columns: 1fr; }
+  .guest-create-panel,.guest-list-panel { padding: 16px; }
+  .guest-invite-actions { margin-left: auto; }
+  .guest-invitation-content { margin-top: 24px; padding: 23px 16px; }
+  .admin-header-actions .admin-plan-event-link { min-height: 39px; padding: 0 8px; justify-content: center; gap: 5px; font-size: 9px; }
 }

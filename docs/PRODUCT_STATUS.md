@@ -1,6 +1,6 @@
 # Make My Marriage — Product Status
 
-- **Status date:** 2026-12-01
+- **Status date:** 2026-12-04
 - **Overall state:** MVP foundations in progress; local development preview available
 - **Current working branch:** `dev`
 
@@ -19,8 +19,8 @@ The couple-facing product should bring together the public wedding experience an
 | Account model | Many couples can register separately. Each account can have at most one active Admin wedding. |
 | Couple roles | Bride and groom are Admins of their shared wedding. The creator becomes the first Admin. |
 | Partner access | The other member of the couple should join the same wedding as the second Admin. The in-app invitation flow is not built yet. |
-| Helper access | Managers are helpers invited by Admins. Managers cannot invite or remove other Managers. A Manager may assist other couples without creating another Admin wedding. |
-| Guest access | Guests do not create accounts; access is through wedding-scoped invitation links. |
+| Helper access | Managers are helpers invited by Admins. Admins control inviting and removing Managers and retain overall workspace control. Managers cannot invite or remove other Managers. Managers may send guest invitations. A Manager may assist other couples without creating another Admin wedding. |
+| Guest access | Guests do not create accounts. Admins and Managers may send wedding-scoped personal invitation links that open directly to the guest's invitation and RSVP page. This personal invitation is separate from both the product landing page and the couple's public wedding homepage. |
 | V1 password recovery | No “Forgot password” or self-service password reset in V1. Email verification and other security protections remain separate requirements. |
 | Dashboard visibility | The comprehensive, all-wedding overview is for Admins. Recommended Manager access is a limited work area for assigned tasks; its exact scope needs confirmation before implementation. |
 | Sign-in destination | Admins land directly on the couple's dashboard. Preserve an explicitly requested private workspace URL through sign-in. |
@@ -36,10 +36,10 @@ The couple-facing product should bring together the public wedding experience an
 | Request hardening | **In progress** | Inputs are validated and same-origin checks are used. JSON size checking currently relies on `Content-Length`; a streamed body limit is still needed. Sign-out UI should report a failed revocation instead of silently resetting. |
 | Wedding setup | **Implemented (baseline)** | Signed-in users can enter couple names, date, and venue; the creator becomes Admin. The API and partial unique index enforce at most one active Admin wedding per account. Editing setup details and inviting the partner are not implemented. |
 | Workspace access | **Implemented (baseline)** | Membership-scoped private workspace route, Admin/Manager role display, direct sign-in routing to the couple's own wedding, and return-to-destination behavior are present. Manager invitations and access management UI are not implemented. |
-| Couple dashboard | **Implemented (baseline)** | Admin-only responsive dashboard follows the Stitch desktop and mobile designs, shows the couple's real wedding details, and links to the shared task list. Event, guest, RSVP, and expense metrics remain empty until their modules are built. |
-| Wedding tasks | **Implemented (baseline)** | Admins share a wedding-scoped task list with create, edit, due date, complete/reopen, and remove actions. Managers do not have task access in this milestone; define their assigned-task permissions before extending the feature. |
-| Wedding events and schedule | **Not started** | Needed for functions, dates, times, and venues. |
-| Guest list, invitations, and RSVPs | **Not started** | Product design calls for guest accounts to remain unnecessary and invitations/RSVPs to use scoped links. |
+| Couple dashboard | **Implemented (baseline)** | Admin-only responsive dashboard follows the Stitch desktop and mobile designs, shows the couple's real wedding details, task progress, upcoming events, and guest invitation/RSVP/confirmed-attendance counts. Expense metrics remain unavailable until that module is built. |
+| Wedding tasks | **Implemented (baseline)** | Admins share a wedding-scoped task list with create, edit, due date, complete/reopen, remove, and status filters. The task page keeps workspace navigation visible on desktop and mobile. Managers do not have task access in this milestone; define their assigned-task permissions before extending the feature. |
+| Wedding events and schedule | **Implemented (baseline)** | Admins and Managers can create, edit, and archive wedding-scoped events with date/time, optional venue, and notes. Events appear on the planner and Admin dashboard. Event publishing and guest notifications after event changes remain future work. |
+| Guest list, invitations, and RSVPs | **Implemented (first slice; sender setup pending)** | Admins and Managers can add guests, assign them to selected functions, send a personalized Resend email, and remove guests (which revokes their active link). Guests need no account; each high-entropy invitation token is stored as a hash, exchanged for an HttpOnly cookie, shows only assigned events, and allows separate RSVP/party-count replies. Delivery status is tracked as SENT/FAILED; provider webhooks, batch sending, retry queue, and detailed delivery tracking remain future work. Configure `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` before sending real invitations. |
 | Public wedding website editor | **Not started** | Per-wedding guest-facing pages, theme/content editing, and preview/publish behavior remain to be built. |
 | Manager access | **Not started** | Admin-only invite, accept, and revoke flows are not yet present in the product. |
 | Gallery, livestream, vendors, expenses | **Not started** | These are in the product reference docs but have no working feature flows in the current app. |
@@ -51,9 +51,9 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 
 1. **Finish the account and access foundation:** email verification, request-rate limits and byte limits, and visible sign-out errors; then build partner Admin and Manager invitations.
 2. **Build the wedding website itself:** editable guest-facing content and theme, with a safe preview/publish flow.
-3. **Build core planning:** wedding functions and schedule, then guest list, invitations, and event-specific RSVPs; connect dashboard metrics to those records as they ship.
-5. **Add later modules from the PRD:** gallery, livestream, vendor discovery, and expense tracking.
-6. **Prepare production:** security review, automated checks, backups, monitoring, and deployment configuration before real couple data is used.
+3. **Complete guest management:** guest editing, invitation batch/retry workflows, provider webhooks, and delivery reporting.
+4. **Add later modules from the PRD:** gallery, livestream, vendor discovery, and expense tracking.
+5. **Prepare production:** security review, automated checks, backups, monitoring, and deployment configuration before real couple data is used.
 
 ## Update log
 
@@ -62,6 +62,42 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 - Confirmed that self-service “Forgot password” and password reset are out of scope for V1.
 - Confirmed that the comprehensive wedding overview should be Admin-only.
 - Recommended a limited Manager work area for assigned tasks instead of access to the couple’s full dashboard; exact Manager visibility remains to be confirmed before implementation.
+
+### 2026-12-01 — Guest invitation permissions and destinations
+
+- Confirmed that Admins retain overall workspace control, including inviting and removing Managers; Managers cannot manage other Managers.
+- Confirmed that both Admins and Managers may send guest invitations.
+- Clarified that a guest's personal invitation link opens directly to that guest's wedding invitation and RSVP page. It is separate from the platform's product landing page and the couple's public wedding homepage.
+- Guest invitations, event details, and RSVP flows remain planned and are not implemented yet.
+
+### 2026-12-04 — Shared workspace navigation, event planning first slice, and landing visuals
+
+- Reused the same workspace navigation and active-page state on Dashboard, Tasks, and Events pages; sign-out is available from the Dashboard and Tasks top navigation.
+- Added an event planner with suggested function names (Haldi, Mehendi, Sangeet, Wedding ceremony, Reception, and Bidaai) and a custom event option.
+- Admins and Managers can create draft events with a date/time, optional venue details, and notes. The Events planner lists saved events, and the Admin dashboard shows the saved schedule.
+- Added two locally stored Unsplash wedding photographs to the public product landing page to give the hero a more celebratory, premium feel; the Unsplash license permits free commercial use, and attribution is optional ([license](https://unsplash.com/license)).
+- Event editing/cancellation, guest invitations, and RSVP flows remain planned.
+
+### 2026-12-04 — Event updates and brand navigation
+
+- Made the brand logo and “Make My Marriage” lockup return to the public product landing page from workspace areas.
+- Added event editing and removal controls. Removal archives an event so it disappears from the active schedule while retaining its record.
+- Added a workspace-scoped guest list and event-specific invitations/RSVPs in the following milestone entry. Real delivery requires `RESEND_API_KEY` plus a sender configured with `RESEND_FROM_EMAIL`.
+
+### 2026-12-04 — Guest invitations and event-specific RSVP first slice
+
+- Added a wedding-scoped guest list for Admins and Managers. Guests can be assigned to one or more saved events and given a party-size limit (1–5).
+- Added a separate send action using the server-only Resend SDK. Each email links to a personal invitation that shows only the assigned events; guests can accept or decline each function and set attendance count without creating an account. The Admin dashboard now reports invitations sent, event replies, and confirmed attendance.
+- Store only SHA-256 invitation-token hashes. Resending rotates and revokes the previous link; removing a guest also revokes their token and event assignments. Sending is rate-limited per guest.
+- Added `docs/RESEND_SETUP.md` to explain environment setup and the request flow. The app key is read only on the server; no test email was sent as part of implementation.
+
+### 2026-12-04 — Invitation, event, and workspace UI milestone
+
+- Finished the first usable event management flow, including editing and archive/removal; event records remain available for historical references while archived events leave the active schedule.
+- Added the first guest invitation and per-event RSVP flow using Resend. The implementation is ready for local configuration, but real sending still requires a verified sender address in `RESEND_FROM_EMAIL`; no email has been sent during development.
+- Added invitation and RSVP metrics to the Admin dashboard, restored consistent workspace navigation across Dashboard, Tasks, Events, and Guests, and kept the product brand lockup linked to the landing page.
+- Refreshed the landing page wedding imagery and updated the task empty state so it reflects completed tasks when no open tasks remain.
+- Local implementation checks completed: TypeScript typecheck and `git diff --check` passed. Manual QA and production deployment remain separate steps.
 
 ### 2026-12-01 — Admin dashboard design implementation
 
@@ -80,6 +116,11 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 - Added an Admin-only, wedding-scoped task list with create, edit, optional due date, complete/reopen, remove, and status filters.
 - Added a task summary on the Admin dashboard and task navigation to the full list.
 - Tasks are shared by the couple's Admin accounts. Manager access and task assignment are deferred until Manager task permissions are defined.
+
+### 2026-12-01 — Task navigation and dashboard progress
+
+- Kept the wedding workspace navigation visible on the task page, with Tasks shown as the active area and responsive bottom navigation on mobile.
+- Added a dashboard task progress bar and completed-versus-total count when tasks exist.
 
 ### 2026-11-30 — Product scope and onboarding alignment
 

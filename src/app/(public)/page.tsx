@@ -61,7 +61,9 @@ async function PlatformLandingPage() {
         </div>
         <div className="platform-hero-art" aria-hidden="true">
           <div className="platform-art-arch"><span>✦</span></div>
-          <div className="platform-art-card"><small>YOUR WEDDING, TOGETHER</small><strong>Imagine it.<br />Plan it.<br /><i>Celebrate it.</i></strong><span>Couple · Family · Guests</span></div>
+          <div className="platform-wedding-photo platform-wedding-photo-main" role="img" aria-label="Wedding couple celebrating together" />
+          <div className="platform-wedding-photo platform-wedding-photo-detail" role="img" aria-label="Warmly decorated wedding celebration" />
+          <div className="platform-photo-caption"><span>YOUR WEDDING, TOGETHER</span><strong>Imagine it. Plan it. <i>Celebrate it.</i></strong></div>
           <span className="platform-art-spark platform-art-spark-one">✧</span>
           <span className="platform-art-spark platform-art-spark-two">◇</span>
         </div>

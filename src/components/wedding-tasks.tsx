@@ -147,6 +147,11 @@ export default function WeddingTasks({
       {mode === "full" && <span className="wedding-task-total">{tasks.length} total</span>}
     </div>
 
+    {mode === "preview" && tasks.length > 0 && <div className="wedding-task-progress">
+      <div><span>{completedCount} of {tasks.length} completed</span><span>{Math.round((completedCount / tasks.length) * 100)}%</span></div>
+      <progress value={completedCount} max={tasks.length} aria-label={`${completedCount} of ${tasks.length} wedding tasks completed`}/>
+    </div>}
+
     <form className="wedding-task-form" onSubmit={addTask}>
       <label className="sr-only" htmlFor={`new-task-title-${mode}`}>New task</label>
       <input id={`new-task-title-${mode}`} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What needs to be done?" maxLength={140} minLength={2} required />
