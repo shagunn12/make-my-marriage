@@ -53,6 +53,7 @@ export default function WeddingEvents({
   const [description, setDescription] = useState("");
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const baseUrl = `/api/workspace/${encodeURIComponent(workspaceSlug)}/events`;
 
@@ -115,9 +116,30 @@ export default function WeddingEvents({
     }
   }
 
+  async function changePublication(event: WeddingEvent) {
+    setBusy(true);
+    setError("");
+    try {
+      const action = event.status === "PUBLISHED" ? "unpublish" : "publish";
+      const response = await fetch(`${baseUrl}/${encodeURIComponent(event.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      const result = await response.json() as { event: WeddingEvent };
+      setEvents((current) => current.map((item) => item.id === event.id ? result.event : item));
+      setNotice(action === "publish" ? `${event.name} is published and can be included in guest invitations.` : `${event.name} is now a draft and hidden from guest invitations.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "We couldn’t update the event status.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <div className="event-planner">
     <section className="admin-panel event-create-panel" aria-labelledby="event-create-heading">
-      <div className="admin-panel-heading"><div><p className="admin-eyebrow">START WITH A FUNCTION</p><h2 id="event-create-heading">{editingEventId ? "Edit event" : "Plan an event"}</h2><p className="event-form-hint">Choose a suggestion or name your own event, then add when and where it will happen.</p></div></div>
+      <div className="admin-panel-heading"><div><p className="admin-eyebrow">START WITH A FUNCTION</p><h2 id="event-create-heading">{editingEventId ? "Edit event" : "Plan an event"}</h2><p className="event-form-hint">Choose a suggestion or name your own event, then add when and where it will happen. New and edited events stay private drafts until you publish them.{editingEventId && events.find((item) => item.id === editingEventId)?.status === "PUBLISHED" ? " Saving edits will unpublish this event until you publish it again." : ""}</p></div></div>
       <div className="event-suggestions" aria-label="Suggested wedding events">
         {eventSuggestions.map((suggestion) => <button key={suggestion} type="button" className={name === suggestion ? "is-selected" : ""} onClick={() => setName(suggestion)}>{suggestion}</button>)}
         <button type="button" className={name === "" ? "is-custom" : ""} onClick={() => setName("")}>Custom event</button>
@@ -129,6 +151,7 @@ export default function WeddingEvents({
         <label>Venue address <span>(optional)</span><input value={venueAddress} onChange={(event) => setVenueAddress(event.target.value)} maxLength={300} /></label>
         <label className="event-description-field">Notes for the event <span>(optional)</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Add a short note or instructions" maxLength={1200} rows={3}/></label>
         {error && <p className="wedding-task-error" role="alert">{error}</p>}
+        {notice && <p className="guest-general-message" role="status">{notice}</p>}
         <div className="event-form-actions"><button className="wedding-button primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : editingEventId ? "Save changes" : "Save event"}</button>{editingEventId && <button className="event-cancel-edit" type="button" disabled={busy} onClick={resetForm}>Cancel</button>}</div>
         <p className="event-timezone-note">Event times are shown in India Standard Time (IST).</p>
       </form>
@@ -138,8 +161,8 @@ export default function WeddingEvents({
       <div className="admin-panel-heading"><div><p className="admin-eyebrow">YOUR CELEBRATION</p><h2 id="event-list-heading">Wedding events</h2></div><span className="wedding-task-total">{events.length} {events.length === 1 ? "event" : "events"}</span></div>
       {events.length === 0 ? <div className="admin-empty-state"><strong>Your schedule starts with one celebration</strong><p>Add a function above to start building the wedding timeline.</p></div> : <ul className="event-list">{events.map((weddingEvent) => <li key={weddingEvent.id}>
         <span className="event-date-mark" aria-hidden="true">✦</span>
-        <div className="event-list-copy"><strong>{weddingEvent.name}</strong><span>{formatEventDate(weddingEvent.startAt)}</span>{(weddingEvent.venueName || weddingEvent.venueAddress) && <small>{[weddingEvent.venueName, weddingEvent.venueAddress].filter(Boolean).join(" · ")}</small>}{weddingEvent.description && <p>{weddingEvent.description}</p>}<div className="event-row-actions"><button type="button" onClick={() => editEvent(weddingEvent)}>Edit</button><button type="button" className="event-remove-action" disabled={busy} onClick={() => void removeEvent(weddingEvent)}>Remove</button></div></div>
-        <span className="event-status">Draft</span>
+        <div className="event-list-copy"><strong>{weddingEvent.name}</strong><span>{formatEventDate(weddingEvent.startAt)}</span>{(weddingEvent.venueName || weddingEvent.venueAddress) && <small>{[weddingEvent.venueName, weddingEvent.venueAddress].filter(Boolean).join(" · ")}</small>}{weddingEvent.description && <p>{weddingEvent.description}</p>}<div className="event-row-actions"><button type="button" onClick={() => editEvent(weddingEvent)}>Edit</button><button type="button" disabled={busy} onClick={() => void changePublication(weddingEvent)}>{weddingEvent.status === "PUBLISHED" ? "Unpublish" : "Publish"}</button><button type="button" className="event-remove-action" disabled={busy} onClick={() => void removeEvent(weddingEvent)}>Remove</button></div></div>
+        <span className="event-status">{weddingEvent.status === "PUBLISHED" ? "Published" : "Draft"}</span>
       </li>)}</ul>}
     </section>
   </div>;

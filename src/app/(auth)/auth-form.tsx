@@ -39,7 +39,8 @@ export default function AuthForm({ mode, returnTo }: AuthFormProps) {
       }
 
       if (isRegister) {
-        router.push("/onboarding?created=1");
+        const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : undefined;
+        router.push(safeReturnTo ?? "/onboarding?created=1");
       } else {
         const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : undefined;
         router.push(safeReturnTo ?? result.workspaceHref ?? "/onboarding");
@@ -100,7 +101,7 @@ export default function AuthForm({ mode, returnTo }: AuthFormProps) {
 
         <p className="auth-switch">
           {isRegister ? "Already have an account? " : "New to the workspace? "}
-          <Link href={isRegister ? "/login" : "/signup"}>{isRegister ? "Sign in" : "Create an account"}</Link>
+          <Link href={`${isRegister ? "/login" : "/signup"}${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}>{isRegister ? "Sign in" : "Create an account"}</Link>
         </p>
         <p className="auth-security-note">Your password is securely hashed and never stored as readable text.</p>
       </section>

@@ -3,7 +3,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { getAuthenticatedUser, getManagementMembership } from "@/lib/auth/session";
 import { isSameOriginRequest, jsonError, readJsonObject } from "@/lib/auth/request";
-import { archiveWeddingEvent, updateWeddingEvent } from "@/lib/events/repository";
+import { archiveWeddingEvent, setWeddingEventPublication, updateWeddingEvent } from "@/lib/events/repository";
 
 export const runtime = "nodejs";
 
@@ -22,6 +22,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
   const access = await getAccess(slug);
   if (!access.ok) return access.response;
   const body = await readJsonObject(request);
+  if (body?.action === "publish" || body?.action === "unpublish") {
+    try {
+      const event = await setWeddingEventPublication({
+        weddingId: access.membership.weddingId,
+        eventId: new ObjectId(eventId),
+        userId: new ObjectId(access.user.id),
+        status: body.action === "publish" ? "PUBLISHED" : "DRAFT",
+      });
+      return event ? Response.json({ event }, { headers: { "Cache-Control": "no-store" } }) : jsonError("That event could not be found.", 404);
+    } catch {
+      console.error("Wedding event publication status could not be changed.");
+      return jsonError("We couldn’t update the event status right now.", 503);
+    }
+  }
   if (!body || typeof body.name !== "string" || typeof body.startAt !== "string" || typeof body.venueName !== "string" || typeof body.venueAddress !== "string" || typeof body.description !== "string") {
     return jsonError("Enter an event name and date, then review the optional details.", 400);
   }

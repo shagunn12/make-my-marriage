@@ -4,7 +4,7 @@ import LogoutButton from "@/components/logout-button";
 import { WorkspaceBottomNavigation, WorkspaceNavigation } from "@/components/admin-dashboard";
 import WeddingGuests from "@/components/wedding-guests";
 import { getAuthenticatedUser, getManagementMembership } from "@/lib/auth/session";
-import { listWeddingEvents } from "@/lib/events/repository";
+import { listPublishedWeddingEvents } from "@/lib/events/repository";
 import { listWeddingGuests } from "@/lib/guests/repository";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ export default async function WeddingGuestsPage({ params }: { params: Promise<{ 
   if (!user) redirect(`/login?returnTo=${encodeURIComponent(`/workspace/${slug}/guests`)}`);
   const membership = await getManagementMembership(user.id, slug);
   if (!membership) notFound();
-  const [events, guests] = await Promise.all([listWeddingEvents(membership.weddingId), listWeddingGuests(membership.weddingId)]);
+  const [events, guests] = await Promise.all([listPublishedWeddingEvents(membership.weddingId), listWeddingGuests(membership.weddingId)]);
 
   return <main className="admin-dashboard tasks-workspace guests-workspace">
     <aside className="admin-sidebar">

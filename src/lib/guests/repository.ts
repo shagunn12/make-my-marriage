@@ -52,7 +52,7 @@ async function database() {
 }
 
 const tokenDigest = (token: string) => createHash("sha256").update(token).digest("hex");
-const activeEvents = { status: { $nin: ["CANCELLED", "ARCHIVED"] } };
+const publishedEvents = { status: "PUBLISHED" };
 
 export type WeddingGuest = {
   id: string;
@@ -70,7 +70,7 @@ export async function listWeddingGuests(weddingId: ObjectId): Promise<WeddingGue
   const guestIds = guests.map((guest) => guest._id);
   const [assignments, events] = await Promise.all([
     db.collection<AssignmentRecord>("eventInvitations").find({ weddingId, guestId: { $in: guestIds }, state: "ACTIVE" }).toArray(),
-    db.collection<EventRecord>("events").find({ weddingId, ...activeEvents }).toArray(),
+    db.collection<EventRecord>("events").find({ weddingId, ...publishedEvents }).toArray(),
   ]);
   const eventById = new Map(events.map((event) => [String(event._id), event]));
   return guests.map((guest) => ({
@@ -84,7 +84,7 @@ export async function listWeddingGuests(weddingId: ObjectId): Promise<WeddingGue
 
 export async function createWeddingGuest(input: { weddingId: ObjectId; creatorId: ObjectId; name: string; email: string; partySize: number; eventIds: ObjectId[] }) {
   const db = await database();
-  const selectedEvents = await db.collection<EventRecord>("events").find({ _id: { $in: input.eventIds }, weddingId: input.weddingId, ...activeEvents }).toArray();
+  const selectedEvents = await db.collection<EventRecord>("events").find({ _id: { $in: input.eventIds }, weddingId: input.weddingId, ...publishedEvents }).toArray();
   if (selectedEvents.length !== input.eventIds.length) return { kind: "invalid-events" as const };
   const guestId = new ObjectId();
   const now = new Date();
@@ -112,6 +112,10 @@ export async function prepareGuestInvitationSend(weddingId: ObjectId, guestId: O
   const db = await database();
   const existing = await db.collection<GuestRecord>("guests").findOne({ _id: guestId, weddingId, status: "ACTIVE" }, { projection: { _id: 1 } });
   if (!existing) return { kind: "not-found" as const };
+  const assignments = await db.collection<AssignmentRecord>("eventInvitations").find({ weddingId, guestId, state: "ACTIVE" }).toArray();
+  const eventIds = assignments.map((assignment) => assignment.eventId);
+  const events = await db.collection<EventRecord>("events").find({ _id: { $in: eventIds }, weddingId, ...publishedEvents }).sort({ startAt: 1 }).toArray();
+  if (events.length === 0) return { kind: "no-events" as const };
   const now = new Date();
   const claim = await db.collection<GuestRecord>("guests").findOneAndUpdate(
     { _id: guestId, weddingId, status: "ACTIVE", $or: [{ lastInvitationAttemptAt: { $exists: false } }, { lastInvitationAttemptAt: { $lt: new Date(now.getTime() - 60_000) } }] },
@@ -119,10 +123,6 @@ export async function prepareGuestInvitationSend(weddingId: ObjectId, guestId: O
     { returnDocument: "after" },
   );
   if (!claim) return { kind: "rate-limited" as const };
-  const assignments = await db.collection<AssignmentRecord>("eventInvitations").find({ weddingId, guestId, state: "ACTIVE" }).toArray();
-  const eventIds = assignments.map((assignment) => assignment.eventId);
-  const events = await db.collection<EventRecord>("events").find({ _id: { $in: eventIds }, weddingId, ...activeEvents }).sort({ startAt: 1 }).toArray();
-  if (events.length === 0) return { kind: "no-events" as const };
   const wedding = await db.collection<WeddingRecord>("weddings").findOne({ _id: weddingId, lifecycleState: "ACTIVE" }, { projection: { name: 1, couple: 1, weddingDate: 1 } });
   if (!wedding) return { kind: "not-found" as const };
 
@@ -167,7 +167,7 @@ export async function resolveGuestInvitation(token: string) {
     db.collection<AssignmentRecord>("eventInvitations").find({ weddingId: access.weddingId, guestId: access.guestId, state: "ACTIVE" }).toArray(),
   ]);
   if (!guest || !wedding) return null;
-  const events = await db.collection<EventRecord>("events").find({ _id: { $in: assignments.map((assignment) => assignment.eventId) }, weddingId: access.weddingId, ...activeEvents }).sort({ startAt: 1 }).toArray();
+  const events = await db.collection<EventRecord>("events").find({ _id: { $in: assignments.map((assignment) => assignment.eventId) }, weddingId: access.weddingId, ...publishedEvents }).sort({ startAt: 1 }).toArray();
   const assignmentByEvent = new Map(assignments.map((assignment) => [String(assignment.eventId), assignment]));
   return {
     guest: { id: guest._id.toHexString(), name: guest.name, partySize: guest.partySize },
@@ -182,7 +182,7 @@ export async function updateGuestRsvp(input: { token: string; eventId: ObjectId;
   if (!access) return "invalid-link" as const;
   const [guest, event] = await Promise.all([
     db.collection<GuestRecord>("guests").findOne({ _id: access.guestId, weddingId: access.weddingId, status: "ACTIVE" }),
-    db.collection<EventRecord>("events").findOne({ _id: input.eventId, weddingId: access.weddingId, ...activeEvents }, { projection: { _id: 1 } }),
+    db.collection<EventRecord>("events").findOne({ _id: input.eventId, weddingId: access.weddingId, ...publishedEvents }, { projection: { _id: 1 } }),
   ]);
   if (!guest || !event) return "invalid-link" as const;
   if (input.attendanceCount > guest.partySize || (input.status === "ATTENDING" && input.attendanceCount < 1) || (input.status === "DECLINED" && input.attendanceCount !== 0)) return "invalid-count" as const;
@@ -197,7 +197,7 @@ export async function getGuestSummary(weddingId: ObjectId) {
   const db = await database();
   const [guests, events] = await Promise.all([
     db.collection<GuestRecord>("guests").find({ weddingId, status: "ACTIVE" }, { projection: { invitationStatus: 1 } }).toArray(),
-    db.collection<EventRecord>("events").find({ weddingId, ...activeEvents }, { projection: { _id: 1 } }).toArray(),
+    db.collection<EventRecord>("events").find({ weddingId, ...publishedEvents }, { projection: { _id: 1 } }).toArray(),
   ]);
   const assignments = events.length ? await db.collection<AssignmentRecord>("eventInvitations").find({ weddingId, eventId: { $in: events.map((event) => event._id) }, state: "ACTIVE" }, { projection: { rsvpStatus: 1, attendanceCount: 1 } }).toArray() : [];
   return {

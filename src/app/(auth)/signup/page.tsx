@@ -1,5 +1,6 @@
 import AuthForm from "../auth-form";
 
-export default function SignUpPage() {
-  return <AuthForm mode="register" />;
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ returnTo?: string }> }) {
+  const { returnTo } = await searchParams;
+  return <AuthForm mode="register" returnTo={returnTo} />;
 }

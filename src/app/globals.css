@@ -423,6 +423,28 @@ a { color: inherit; }
 .admin-stat-card strong { color: #3d342b; font: 500 27px/1 "EB Garamond", Georgia, serif; }
 .admin-stat-card small { color: #a0978d; font-size: 9px; line-height: 1.45; }
 .admin-dashboard-grid { margin-top: 15px; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(250px,.8fr); gap: 15px; }
+.access-panel { margin-top: 15px; }
+.access-admin-badge { padding: 6px 9px; border: 1px solid #e8d9bc; color: #876d46; background: #fbf7f0; font: 700 8px var(--label); letter-spacing: .08em; text-transform: uppercase; }
+.access-panel-intro { max-width: 650px; margin: 12px 0 16px; color: var(--admin-muted); font-size: 11px; line-height: 1.6; }
+.access-invite-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(190px,.7fr) auto; align-items: end; gap: 10px; }
+.access-invite-form label { display: grid; gap: 6px; color: var(--admin-ink); font: 600 9px var(--label); }
+.access-invite-form input,.access-invite-form select,.access-created-link input { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--admin-line); border-radius: 3px; background: white; color: var(--admin-ink); font: 400 11px var(--sans); }
+.access-invite-form .admin-event-cta { min-height: 38px; white-space: nowrap; }
+.access-created-link { margin-top: 14px; padding: 12px; display: grid; gap: 5px; border: 1px solid #e8d9bc; background: #fffaf0; }
+.access-created-link strong { color: var(--regal-dark); font-size: 11px; }
+.access-created-link > span,.access-message { color: var(--admin-muted); font-size: 10px; }
+.access-created-link > div { display: flex; gap: 8px; }
+.access-created-link input { min-width: 0; }
+.access-created-link button,.access-list-columns li button { padding: 0 12px; border: 1px solid var(--gold); background: white; color: var(--regal); font: 700 8px var(--label); text-transform: uppercase; cursor: pointer; }
+.access-list-columns { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.access-list-columns h3 { margin: 0 0 8px; color: var(--regal-dark); font: 500 18px var(--serif); }
+.access-list-columns > div > p { margin: 0; color: var(--admin-muted); font-size: 10px; }
+.access-list-columns ul { margin: 0; padding: 0; list-style: none; }
+.access-list-columns li { min-height: 48px; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--admin-line); }
+.access-list-columns li span { min-width: 0; display: grid; gap: 3px; }
+.access-list-columns li strong { overflow-wrap: anywhere; color: var(--admin-ink); font-size: 10px; }
+.access-list-columns li small { color: var(--admin-muted); font-size: 9px; }
+.access-list-columns li button { min-height: 29px; }
 .admin-panel { min-width: 0; padding: 20px; border: 1px solid var(--admin-line); border-radius: 5px; background: white; }
 .admin-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .admin-panel-heading h2 { margin: 0; color: var(--regal-dark); font: 500 22px/1.05 "EB Garamond", Georgia, serif; }
@@ -464,9 +486,9 @@ a { color: inherit; }
   .platform-hero h1 { font-size: clamp(56px, 13vw, 78px); }
   .platform-lede { margin: 0 auto; font-size: 14px; }
   .platform-hero .hero-ctas { justify-content: center; }
-  .platform-hero-art { min-height: 345px; margin-top: 15px; }
-  .platform-art-arch { width: 310px; height: 315px; }
-  .platform-art-card { width: 235px; min-height: 235px; padding: 25px; }
+  .platform-hero-art { width: min(100%, 390px); min-height: clamp(300px, 94vw, 365px); margin: 22px auto 0; }
+  .platform-art-arch { width: min(86vw, 330px); height: min(82vw, 315px); }
+  .platform-art-card { width: min(68vw, 255px); min-height: min(68vw, 255px); padding: clamp(18px, 6vw, 25px); }
   .platform-art-card strong { font-size: 32px; }
   .platform-planning { padding: 55px 20px; }
   .platform-section-heading h2 { font-size: 35px; }
@@ -540,6 +562,10 @@ a { color: inherit; }
   .admin-stat-card small { font-size: 8px; }
   .admin-dashboard-grid { margin-top: 11px; grid-template-columns: 1fr; gap: 10px; }
   .admin-panel { padding: 16px; }
+  .access-invite-form,.access-list-columns { grid-template-columns: 1fr; }
+  .access-invite-form .admin-event-cta { justify-self: start; }
+  .access-created-link > div { align-items: stretch; flex-direction: column; }
+  .access-created-link button { min-height: 36px; }
   .admin-panel-heading h2 { font-size: 21px; }
   .admin-text-action { font-size: 8px; }
   .admin-empty-state { min-height: 195px; }
@@ -774,10 +800,10 @@ a { color: inherit; }
 .guest-rsvp-error { color: #9a4d43; font-size: 11px; }
 .guest-invitation-footer { max-width: 980px; margin: 0 auto; color: var(--muted); font: 500 8px var(--label); letter-spacing: .1em; text-align: center; text-transform: uppercase; }
 @media (max-width: 760px) {
-  .platform-wedding-photo-main { width: 245px; height: 300px; top: 18px; left: 4%; border-radius: 130px 130px 7px 7px; }
-  .platform-wedding-photo-detail { width: 110px; height: 135px; right: 0; bottom: 0; }
-  .platform-photo-caption { width: 145px; right: 10%; bottom: 7px; padding: 7px 8px; }
-  .platform-photo-caption strong { font-size: 11px; }
+  .platform-wedding-photo-main { width: clamp(190px, 64vw, 245px); height: clamp(245px, 78vw, 300px); top: 12px; left: 4%; border-radius: 130px 130px 7px 7px; background-position: center 42%; }
+  .platform-wedding-photo-detail { width: clamp(92px, 30vw, 116px); height: clamp(116px, 36vw, 138px); right: 1%; bottom: 4px; }
+  .platform-photo-caption { width: clamp(132px, 43vw, 162px); right: 9%; bottom: 8px; padding: 7px 8px; }
+  .platform-photo-caption strong { font-size: clamp(10px, 3vw, 12px); }
   .event-planner { grid-template-columns: 1fr; }
   .event-create-panel,.event-list-panel { padding: 16px; }
   .event-create-form { grid-template-columns: 1fr; }
@@ -788,4 +814,71 @@ a { color: inherit; }
   .guest-invite-actions { margin-left: auto; }
   .guest-invitation-content { margin-top: 24px; padding: 23px 16px; }
   .admin-header-actions .admin-plan-event-link { min-height: 39px; padding: 0 8px; justify-content: center; gap: 5px; font-size: 9px; }
+}
+/* Slightly larger supporting text for comfortable reading in the workspace. */
+.admin-dashboard .admin-brand > span { font-size: 9px; }
+.admin-dashboard .admin-nav-caption { font-size: 10px; }
+.admin-dashboard .admin-user strong { font-size: 11px; }
+.admin-dashboard .admin-breadcrumb { font-size: 10px; }
+.admin-dashboard .admin-breadcrumb strong { font-size: 12px; }
+.admin-dashboard .admin-wedding-meta { font-size: 12px; }
+.admin-dashboard .admin-stat-label { font-size: 9px; }
+.admin-dashboard .admin-stat-card small { font-size: 10px; }
+.admin-dashboard .admin-text-action { font-size: 10px; }
+.admin-dashboard .admin-empty-state p,
+.admin-dashboard .admin-participation-empty p,
+.admin-dashboard .admin-clear-state p,
+.admin-dashboard .admin-next-step p { font-size: 11px; }
+.admin-dashboard .admin-clear-state strong { font-size: 12px; }
+.admin-dashboard .admin-dashboard-footer { font-size: 9px; }
+.admin-dashboard .tasks-route-intro > p:last-child { font-size: 13px; }
+.admin-dashboard .wedding-task-progress { font-size: 10px; }
+.admin-dashboard .wedding-tasks-summary { font-size: 11px; }
+.admin-dashboard .wedding-task-copy strong { font-size: 12px; }
+.admin-dashboard .wedding-task-copy small { font-size: 10px; }
+.admin-dashboard .wedding-task-actions button { font-size: 9px; }
+.admin-dashboard .wedding-task-filters button { font-size: 10px; }
+.admin-dashboard .wedding-task-form input,
+.admin-dashboard .wedding-task-edit input { font-size: 12px; }
+.admin-dashboard .wedding-task-form button,
+.admin-dashboard .wedding-task-edit button { font-size: 10px; }
+.admin-dashboard .wedding-tasks-empty p { font-size: 11px; }
+.admin-dashboard .event-form-hint { font-size: 12px; }
+.admin-dashboard .event-suggestions button,
+.admin-dashboard .event-create-form label,
+.admin-dashboard .guest-create-form > label,
+.admin-dashboard .guest-delivery-notice label,
+.admin-dashboard .guest-event-choices legend,
+.admin-dashboard .guest-event-choices label { font-size: 10px; }
+.admin-dashboard .event-create-form input,
+.admin-dashboard .event-create-form textarea,
+.admin-dashboard .guest-create-form input:not([type="checkbox"]),
+.admin-dashboard .guest-create-form select,
+.admin-dashboard .guest-delivery-notice input { font-size: 12px; }
+.admin-dashboard .event-timezone-note,
+.admin-dashboard .event-list-copy span,
+.admin-dashboard .event-list-copy small,
+.admin-dashboard .admin-upcoming-events small,
+.admin-dashboard .wedding-guest-copy > span,
+.admin-dashboard .wedding-guest-copy small,
+.admin-dashboard .guest-list-footnote { font-size: 10px; }
+.admin-dashboard .event-list-copy p,
+.admin-dashboard .guest-general-message,
+.admin-dashboard .guest-delivery-notice p { font-size: 11px; }
+.admin-dashboard .event-cancel-edit,
+.admin-dashboard .event-row-actions button,
+.admin-dashboard .guest-delivery-notice > button,
+.admin-dashboard .guest-invite-actions button,
+.admin-dashboard .guest-invite-actions .guest-remove-button { font-size: 9px; }
+.admin-dashboard .guest-delivery-status { font-size: 8px; }
+
+@media (max-width: 760px) {
+  .admin-dashboard .admin-breadcrumb { font-size: 8px; }
+  .admin-dashboard .admin-breadcrumb strong { font-size: 10px; }
+  .admin-dashboard .admin-wedding-meta { font-size: 11px; }
+  .admin-dashboard .admin-stat-label { font-size: 8px; }
+  .admin-dashboard .admin-stat-card small { font-size: 9px; }
+  .admin-dashboard .admin-text-action { font-size: 9px; }
+  .admin-dashboard .admin-dashboard-footer { font-size: 8px; }
+  .admin-dashboard .tasks-route-intro > p:last-child { font-size: 12px; }
 }

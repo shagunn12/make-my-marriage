@@ -62,6 +62,12 @@ export async function listWeddingEvents(weddingId: ObjectId): Promise<WeddingEve
   return records.map(toWeddingEvent);
 }
 
+export async function listPublishedWeddingEvents(weddingId: ObjectId): Promise<WeddingEvent[]> {
+  const collection = await events();
+  const records = await collection.find({ weddingId, status: "PUBLISHED" }).sort({ startAt: 1, createdAt: 1 }).toArray();
+  return records.map(toWeddingEvent);
+}
+
 export async function createWeddingEvent(input: {
   weddingId: ObjectId;
   userId: ObjectId;
@@ -105,12 +111,28 @@ export async function updateWeddingEvent(input: {
     { _id: input.eventId, weddingId: input.weddingId, status: { $nin: ["CANCELLED", "ARCHIVED"] } },
     { $set: {
       name: input.name,
+      status: "DRAFT",
       startAt: input.startAt,
       venue: { name: input.venueName, address: input.venueAddress },
       description: input.description,
       updatedByUserId: input.userId,
       updatedAt: new Date(),
     } },
+    { returnDocument: "after" },
+  );
+  return result ? toWeddingEvent(result as WeddingEventRecord & { _id: ObjectId }) : null;
+}
+
+export async function setWeddingEventPublication(input: {
+  weddingId: ObjectId;
+  eventId: ObjectId;
+  userId: ObjectId;
+  status: "DRAFT" | "PUBLISHED";
+}): Promise<WeddingEvent | null> {
+  const collection = await events();
+  const result = await collection.findOneAndUpdate(
+    { _id: input.eventId, weddingId: input.weddingId, status: { $nin: ["CANCELLED", "ARCHIVED"] } },
+    { $set: { status: input.status, updatedByUserId: input.userId, updatedAt: new Date() } },
     { returnDocument: "after" },
   );
   return result ? toWeddingEvent(result as WeddingEventRecord & { _id: ObjectId }) : null;

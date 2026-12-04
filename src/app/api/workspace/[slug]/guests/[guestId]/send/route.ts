@@ -23,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const invitation = await prepareGuestInvitationSend(membership.weddingId, new ObjectId(guestId));
     if (invitation.kind === "rate-limited") return jsonError("Please wait a minute before trying to send this invitation again.", 429);
     if (invitation.kind === "not-found") return jsonError("That guest could not be found.", 404);
-    if (invitation.kind === "no-events") return jsonError("Assign this guest to at least one active event before sending an invitation.", 400);
+    if (invitation.kind === "no-events") return jsonError("Assign this guest to at least one published event before sending an invitation.", 400);
     const invitationUrl = new URL(`/invitation/${encodeURIComponent(invitation.token)}`, appUrl).toString();
     const coupleNames = [invitation.wedding.brideName, invitation.wedding.groomName].filter(Boolean).join(" & ") || invitation.wedding.name;
     const delivery = await sendGuestInvitation({

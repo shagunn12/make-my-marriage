@@ -60,13 +60,16 @@ export default function WeddingTasks({
 
   async function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const submittedTitle = String(formData.get("title") ?? "");
+    const submittedDueDate = String(formData.get("dueDate") ?? "");
     setBusy(true);
     setError("");
     try {
       const response = await fetch(baseUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, dueDate: dueDate || null }),
+        body: JSON.stringify({ title: submittedTitle, dueDate: submittedDueDate || null }),
       });
       if (!response.ok) throw new Error(await responseError(response));
       const result = await response.json() as { task: WeddingTask };
@@ -106,17 +109,21 @@ export default function WeddingTasks({
     setError("");
   }
 
-  async function saveEdit(taskId: string) {
+  async function saveEdit(event: FormEvent<HTMLFormElement>, taskId: string) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const submittedTitle = String(formData.get("title") ?? "");
+    const submittedDueDate = String(formData.get("dueDate") ?? "");
     setPendingTask(taskId);
     setError("");
     try {
       const response = await fetch(`${baseUrl}/${taskId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: editTitle, dueDate: editDueDate || null }),
+        body: JSON.stringify({ title: submittedTitle, dueDate: submittedDueDate || null }),
       });
       if (!response.ok) throw new Error(await responseError(response));
-      setTasks((current) => sortTasks(current.map((task) => task.id === taskId ? { ...task, title: editTitle.trim(), dueDate: editDueDate || null } : task)));
+      setTasks((current) => sortTasks(current.map((task) => task.id === taskId ? { ...task, title: submittedTitle.trim(), dueDate: submittedDueDate || null } : task)));
       setEditingTask(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "We couldn’t update that task.");
@@ -154,9 +161,9 @@ export default function WeddingTasks({
 
     <form className="wedding-task-form" onSubmit={addTask}>
       <label className="sr-only" htmlFor={`new-task-title-${mode}`}>New task</label>
-      <input id={`new-task-title-${mode}`} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What needs to be done?" maxLength={140} minLength={2} required />
+      <input id={`new-task-title-${mode}`} name="title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What needs to be done?" maxLength={140} minLength={2} required />
       <label className="sr-only" htmlFor={`new-task-date-${mode}`}>Due date (optional)</label>
-      <input id={`new-task-date-${mode}`} type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} aria-label="Due date (optional)" />
+      <input id={`new-task-date-${mode}`} name="dueDate" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} aria-label="Due date (optional)" />
       <button type="submit" disabled={busy}>{busy ? "Adding…" : "Add task"}</button>
     </form>
 
@@ -168,11 +175,11 @@ export default function WeddingTasks({
     {displayedTasks.length === 0 ? <div className="wedding-tasks-empty"><span aria-hidden="true">✦</span><strong>{emptyState.title}</strong><p>{emptyState.description}</p></div> : <ul className="wedding-task-list">
       {displayedTasks.map((task) => <li className={`wedding-task-row${task.status === "COMPLETED" ? " is-completed" : ""}`} key={task.id}>
         <button className="wedding-task-check" type="button" onClick={() => setTaskStatus(task)} disabled={pendingTask === task.id} aria-label={task.status === "OPEN" ? `Mark ${task.title} complete` : `Reopen ${task.title}`}>{task.status === "COMPLETED" ? "✓" : ""}</button>
-        {editingTask === task.id ? <div className="wedding-task-edit">
-          <input aria-label="Edit task name" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={140} minLength={2}/>
-          <input aria-label="Edit due date" type="date" value={editDueDate} onChange={(event) => setEditDueDate(event.target.value)}/>
-          <button type="button" onClick={() => saveEdit(task.id)} disabled={pendingTask === task.id}>Save</button><button type="button" className="wedding-task-cancel" onClick={() => setEditingTask(null)}>Cancel</button>
-        </div> : <>
+        {editingTask === task.id ? <form className="wedding-task-edit" onSubmit={(event) => void saveEdit(event, task.id)}>
+          <input aria-label="Edit task name" name="title" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={140} minLength={2}/>
+          <input aria-label="Edit due date" name="dueDate" type="date" value={editDueDate} onChange={(event) => setEditDueDate(event.target.value)}/>
+          <button type="submit" disabled={pendingTask === task.id}>Save</button><button type="button" className="wedding-task-cancel" onClick={() => setEditingTask(null)}>Cancel</button>
+        </form> : <>
           <div className="wedding-task-copy"><strong>{task.title}</strong><small>{task.dueDate ? `Due ${formatDueDate(task.dueDate)}` : "No due date"}</small></div>
           <div className="wedding-task-actions"><button type="button" onClick={() => startEdit(task)} disabled={pendingTask === task.id}>Edit</button><button type="button" onClick={() => removeTask(task)} disabled={pendingTask === task.id}>Remove</button></div>
         </>}

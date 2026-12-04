@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import BrandLockup from "@/components/brand-lockup";
 import LogoutButton from "@/components/logout-button";
 import WeddingTasks from "@/components/wedding-tasks";
+import WorkspaceAccessPanel from "@/components/workspace-access-panel";
+import type { WorkspaceAccessData } from "@/components/workspace-access-panel";
 import type { WeddingEvent } from "@/lib/events/repository";
 import type { WeddingTask } from "@/lib/tasks/repository";
 
@@ -49,7 +51,7 @@ const navigation: { label: string; icon: IconName; href: "dashboard" | "tasks" |
   { label: "Tasks", icon: "tasks", href: "tasks", available: true },
   { label: "Events & schedule", icon: "calendar", href: "events", available: true },
   { label: "Guest list", icon: "guests", href: "guests", available: true },
-  { label: "Invitations & RSVPs", icon: "rsvp", href: "events" },
+  { label: "Invitations & RSVPs", icon: "rsvp", href: "guests", available: true },
   { label: "Gallery", icon: "gallery", href: "events" },
   { label: "Vendors", icon: "vendors", href: "events" },
   { label: "Expenses", icon: "expenses", href: "events" },
@@ -75,7 +77,7 @@ export function WorkspaceBottomNavigation({ weddingSlug, activeItem }: { wedding
     { label: "Tasks", icon: "tasks", href: "tasks", available: true },
     { label: "Events", icon: "calendar", href: "events", available: true },
     { label: "Guests", icon: "guests", href: "guests", available: true },
-    { label: "RSVPs", icon: "rsvp", href: "events", available: false },
+    { label: "Invites", icon: "rsvp", href: "guests", available: true },
   ];
   return <nav className="admin-bottom-nav" aria-label="Quick navigation">{items.map((item) => {
     const active = item.label === (activeItem === "Dashboard" ? "Home" : activeItem === "Events & schedule" ? "Events" : activeItem === "Guest list" ? "Guests" : activeItem);
@@ -83,7 +85,7 @@ export function WorkspaceBottomNavigation({ weddingSlug, activeItem }: { wedding
   })}</nav>;
 }
 
-export default function AdminDashboard({ userName, wedding, initialTasks, initialEvents, guestSummary }: { userName: string; wedding: AdminDashboardWedding; initialTasks: WeddingTask[]; initialEvents: WeddingEvent[]; guestSummary: AdminGuestSummary }) {
+export default function AdminDashboard({ userName, wedding, initialTasks, initialEvents, guestSummary, accessOverview }: { userName: string; wedding: AdminDashboardWedding; initialTasks: WeddingTask[]; initialEvents: WeddingEvent[]; guestSummary: AdminGuestSummary; accessOverview: WorkspaceAccessData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const couple = `${wedding.brideName} & ${wedding.groomName}`;
   const place = [wedding.venueName, wedding.venueAddress].filter(Boolean).join(" · ") || "Venue details to be added";
@@ -130,6 +132,7 @@ export default function AdminDashboard({ userName, wedding, initialTasks, initia
           <article className="admin-panel admin-participation-panel"><div className="admin-panel-heading"><div><p className="admin-eyebrow">YOUR PEOPLE</p><h2>Guest participation</h2></div><Link href={`/workspace/${wedding.weddingSlug}/guests`} className="admin-text-action">Guest list <Icon name="arrow" size={15}/></Link></div><div className="admin-participation-empty"><div className="admin-ring" aria-hidden="true"><span>{guestSummary.replies}</span></div><p>{guestSummary.total === 0 ? "Add guests and send their personal invitations to start collecting replies." : `${guestSummary.replies} replies across ${guestSummary.totalEventInvitations} function invitations. ${guestSummary.confirmed} guest places are confirmed so far.`}</p>{guestSummary.total === 0 && <Link href={`/workspace/${wedding.weddingSlug}/guests`} className="admin-event-cta">Add your guests <Icon name="arrow" size={14}/></Link>}</div></article>
           <WeddingTasks workspaceSlug={wedding.weddingSlug} initialTasks={initialTasks} mode="preview"/>
         </section>
+        <WorkspaceAccessPanel slug={wedding.weddingSlug} initialData={accessOverview}/>
         <footer className="admin-dashboard-footer"><span>MAKE MY MARRIAGE</span><span>Made for planning this celebration together.</span></footer>
       </div>
       <WorkspaceBottomNavigation weddingSlug={wedding.weddingSlug} activeItem="Dashboard"/>
