@@ -142,7 +142,13 @@ export async function prepareGuestInvitationSend(weddingId: ObjectId, guestId: O
 export async function setGuestInvitationStatus(weddingId: ObjectId, guestId: ObjectId, status: InviteStatus) {
   const db = await database();
   const now = new Date();
-  await db.collection<GuestRecord>("guests").updateOne({ _id: guestId, weddingId, status: "ACTIVE" }, { $set: { invitationStatus: status, updatedAt: now, ...(status === "SENT" ? { lastInvitationSentAt: now } : {}) } });
+  await db.collection<GuestRecord>("guests").updateOne(
+    { _id: guestId, weddingId, status: "ACTIVE" },
+    {
+      $set: { invitationStatus: status, updatedAt: now, ...(status === "SENT" ? { lastInvitationSentAt: now } : {}) },
+      ...(status === "FAILED" ? { $unset: { lastInvitationAttemptAt: "" } } : {}),
+    },
+  );
 }
 
 export async function removeWeddingGuest(weddingId: ObjectId, guestId: ObjectId) {
