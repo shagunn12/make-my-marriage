@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ObjectId } from "mongodb";
-import type { WorkspaceAccessData } from "@/components/workspace-access-panel";
+import type { WorkspaceAccessData } from "@/lib/access/types";
 import { getDatabase } from "@/lib/db/client";
 
 export async function getWorkspaceAccessOverview(weddingId: ObjectId): Promise<WorkspaceAccessData> {
