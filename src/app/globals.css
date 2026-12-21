@@ -590,6 +590,70 @@ a { color: inherit; }
   .admin-mobile-drawer { transition: none; }
 }
 
+.admin-access-summary { min-height: 112px; margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 20px; color: inherit; text-decoration: none; transition: border-color .18s ease, box-shadow .18s ease; }
+.admin-access-summary:hover { border-color: var(--gold); box-shadow: 0 8px 24px rgba(74,35,27,.06); }
+.admin-access-summary h2 { margin: 4px 0; color: var(--regal-dark); font: 500 24px/1.1 var(--serif); }
+.admin-access-summary p:not(.admin-eyebrow) { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.admin-access-summary > span { display: flex; align-items: center; gap: 7px; color: var(--regal); font: 600 11px var(--label); text-transform: uppercase; white-space: nowrap; }
+.admin-expense-stat { position: relative; }
+.admin-expense-stat > a { display: flex; align-items: center; gap: 4px; color: var(--regal); font: 600 11px var(--label); text-decoration: none; }
+.admin-expense-stat > strong { font-size: clamp(16px,2vw,24px); }
+.admin-dashboard .admin-expense-stat > small { font-size: 11px; }
+.expense-page-layout { display: grid; gap: 16px; }
+.expense-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.expense-summary-grid .admin-stat-card { min-height: 132px; }
+.expense-summary-grid .admin-stat-card strong { min-width: 0; font-size: clamp(16px,2vw,25px); overflow-wrap: anywhere; }
+.expense-form-panel,.expense-list-panel,.wedding-settings-panel { min-width: 0; }
+.expense-help { margin: 10px 0 18px; color: var(--muted); font: 400 12px/1.6 var(--sans); }
+.expense-form,.wedding-settings-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 15px; }
+.expense-form label,.wedding-settings-form label { min-width: 0; display: grid; align-content: start; gap: 6px; color: var(--admin-ink); font: 600 11px var(--label); }
+.expense-form label > span,.wedding-settings-form label > span { display: inline; color: var(--admin-muted); font: 400 11px var(--sans); }
+.expense-form input,.expense-form select,.expense-form textarea,.wedding-settings-form input { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--text); font: 400 12px var(--sans); }
+.expense-form textarea { min-height: 86px; resize: vertical; }
+.expense-form input:focus,.expense-form select:focus,.expense-form textarea:focus,.wedding-settings-form input:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+.expense-notes-field,.wedding-address-field { grid-column: 1/-1; }
+.expense-submit-row { grid-column: 1/-1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.expense-message { margin: 0; color: var(--admin-muted); font-size: 11px; }
+.expense-cancel-button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: white; color: var(--muted); font: 600 11px var(--label); cursor: pointer; }
+.expense-count-badge { padding: 5px 9px; border: 1px solid rgba(197,160,89,.55); border-radius: 3px; background: var(--gold-wash); color: var(--gold-deep); font: 600 11px var(--label); text-transform: uppercase; white-space: nowrap; }
+.expense-list { margin: 0; padding: 0; list-style: none; }
+.expense-row { min-width: 0; padding: 15px 0; display: grid; grid-template-columns: minmax(170px,1.25fr) minmax(220px,1.5fr) auto auto; align-items: center; gap: 16px; border-top: 1px solid #f0e9de; }
+.expense-main-copy { min-width: 0; display: grid; gap: 4px; }
+.expense-main-copy > strong { color: var(--regal-dark); font: 500 18px/1.2 var(--serif); overflow-wrap: anywhere; }
+.expense-main-copy > span,.expense-main-copy > small,.expense-main-copy > p { margin: 0; color: var(--muted); font: 400 11px/1.45 var(--sans); }
+.expense-amounts { min-width: 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.expense-amounts > div { min-width: 0; display: grid; gap: 4px; }
+.expense-amounts dt { color: var(--admin-muted); font: 600 11px var(--label); text-transform: uppercase; }
+.expense-amounts dd { margin: 0; color: var(--admin-ink); font: 500 12px var(--sans); overflow-wrap: anywhere; }
+.expense-status { padding: 5px 8px; border: 1px solid #e6ddcd; border-radius: 99px; color: #74675c; font: 600 11px var(--label); white-space: nowrap; }
+.expense-status.paid { border-color: #c9ddcf; background: #f5faf6; color: #42624e; }
+.expense-status.partially_paid { border-color: #ead8b2; background: #fffaf0; color: #8a641b; }
+.expense-row-actions { display: flex; justify-content: flex-end; gap: 9px; }
+.expense-row-actions button { padding: 5px 2px; border: 0; background: transparent; color: var(--regal); font: 600 11px var(--label); cursor: pointer; }
+.expense-row-actions button:last-child { color: #917d78; }
+.expense-row-actions button:disabled { opacity: .55; cursor: wait; }
+.expense-load-more { padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid #f0e9de; }
+.expense-load-more > span { color: var(--muted); font-size: 12px; }
+@media (max-width: 960px) {
+  .expense-row { grid-template-columns: minmax(150px,1fr) minmax(190px,1.25fr) auto; }
+  .expense-row-actions { grid-column: 1/-1; }
+  .expense-load-more { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .admin-access-summary { min-height: 0; margin-top: 12px; align-items: flex-start; flex-direction: column; gap: 9px; }
+  .admin-access-summary h2 { font-size: 21px; }
+  .expense-summary-grid { grid-template-columns: 1fr; gap: 8px; }
+  .expense-summary-grid .admin-stat-card { min-height: 105px; }
+  .expense-summary-grid .admin-stat-card strong { font-size: 22px; }
+  .expense-form,.wedding-settings-form { grid-template-columns: 1fr; gap: 12px; }
+  .expense-notes-field,.wedding-address-field,.expense-submit-row { grid-column: auto; }
+  .expense-row { grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 9px 10px; }
+  .expense-main-copy { grid-column: 1; }
+  .expense-amounts { grid-column: 1/-1; grid-row: 2; padding: 9px; background: #fcfaf7; }
+  .expense-status { grid-column: 2; grid-row: 1; }
+  .expense-row-actions { grid-column: 1/-1; grid-row: 3; justify-content: flex-start; }
+}
+
 .sr-only { width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; position: absolute; }
 .tasks-route-page { min-height: 100vh; background: var(--paper); color: var(--text); }
 .tasks-route-header { min-height: 78px; padding: 10px max(24px, calc((100vw - 1260px) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -882,3 +946,89 @@ a { color: inherit; }
   .admin-dashboard .admin-dashboard-footer { font-size: 8px; }
   .admin-dashboard .tasks-route-intro > p:last-child { font-size: 12px; }
 }
+
+/* Keep workspace labels and controls readable at desktop and mobile sizes. */
+.admin-dashboard .admin-brand > span,
+.admin-dashboard .admin-brand .brand-lockup-copy > span,
+.admin-dashboard .admin-nav-caption,
+.admin-dashboard .admin-nav-item small,
+.admin-dashboard .admin-user small,
+.admin-dashboard .admin-breadcrumb,
+.admin-dashboard .admin-sidebar-couple strong,
+.admin-dashboard .admin-sidebar-couple small,
+.admin-dashboard .admin-header-actions button,
+.admin-dashboard .admin-header-actions button span,
+.admin-dashboard .admin-plan-event-link,
+.admin-dashboard .admin-plan-event-link span,
+.admin-dashboard .admin-event-cta,
+.admin-dashboard .wedding-button,
+.admin-dashboard .account-signout,
+.admin-dashboard .admin-top-actions .account-signout,
+.admin-dashboard .admin-bottom-nav > *,
+.admin-dashboard .admin-bottom-nav > * > small,
+.admin-dashboard .admin-eyebrow,
+.admin-dashboard .admin-stat-label,
+.admin-dashboard .admin-stat-card small,
+.admin-dashboard .admin-text-action,
+.admin-dashboard .admin-empty-state p,
+.admin-dashboard .admin-empty-state button,
+.admin-dashboard .admin-participation-empty p,
+.admin-dashboard .admin-soon-note,
+.admin-dashboard .admin-count-pill,
+.admin-dashboard .admin-clear-state p,
+.admin-dashboard .admin-next-step > span,
+.admin-dashboard .admin-next-step p,
+.admin-dashboard .admin-dashboard-footer,
+.admin-dashboard .wedding-task-progress,
+.admin-dashboard .wedding-task-error,
+.admin-dashboard .wedding-tasks-summary,
+.admin-dashboard .wedding-task-total,
+.admin-dashboard .wedding-task-copy small,
+.admin-dashboard .wedding-task-actions button,
+.admin-dashboard .wedding-task-filters button,
+.admin-dashboard .wedding-task-form button,
+.admin-dashboard .wedding-task-edit button,
+.admin-dashboard .wedding-tasks-preview .wedding-task-form button,
+.admin-dashboard .wedding-task-copy strong,
+.admin-dashboard .event-suggestions button,
+.admin-dashboard .event-create-form label,
+.admin-dashboard .event-timezone-note,
+.admin-dashboard .event-list-copy span,
+.admin-dashboard .event-list-copy small,
+.admin-dashboard .event-list-copy p,
+.admin-dashboard .event-status,
+.admin-dashboard .event-row-actions button,
+.admin-dashboard .guest-create-form > label,
+.admin-dashboard .guest-event-choices legend,
+.admin-dashboard .guest-event-choices label,
+.admin-dashboard .guest-delivery-notice > button,
+.admin-dashboard .guest-invite-actions button,
+.admin-dashboard .guest-delivery-status,
+.admin-dashboard .wedding-guest-copy > span,
+.admin-dashboard .wedding-guest-copy small,
+.admin-dashboard .guest-list-footnote,
+.admin-dashboard .access-invite-form label,
+.admin-dashboard .access-created-link > span,
+.admin-dashboard .access-message,
+.admin-dashboard .access-list-columns > div > p,
+.admin-dashboard .access-created-link button,
+.admin-dashboard .access-list-columns li strong,
+.admin-dashboard .access-list-columns li small,
+.admin-dashboard .access-list-columns li button {
+  font-size: 11px;
+}
+
+.admin-dashboard .admin-dashboard-footer {
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .admin-dashboard .admin-stat-label { font-size: 11px; }
+  .admin-dashboard .admin-dashboard-footer {
+    display: grid;
+    gap: 6px;
+    font-size: 11px;
+  }
+}
+
+.admin-dashboard .wedding-tasks-preview .wedding-task-form input { font-size: 12px; }

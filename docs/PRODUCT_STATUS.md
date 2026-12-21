@@ -1,5 +1,14 @@
 # Make My Marriage — Product Status
 
+### 2026-12-20 — Product status audit and workspace feature build
+
+- Rechecked the status table against the repository and latest manual QA. The Vercel deployment and partner/Manager access flows exist; the previous table was stale about these areas.
+- “Invitations & RSVPs” is the guest-list flow. The workspace now has one combined “Guests & RSVPs” link to that page; the duplicate navigation label has been removed.
+- Workspace microcopy and controls with very small text were increased to an 11px minimum, including mobile dashboard stats/footer and guest delivery status.
+- The user reports a successful invitation email and RSVP that appeared on the dashboard. This confirms a manual end-to-end success, but current Vercel sender configuration and general delivery limits are unverified. Previous failed/429 attempts have not been tied to a daily quota.
+- Expenses, the dedicated People & access area, and Wedding settings are implemented locally in this milestone. They still need manual QA, commit, push, and deployment.
+- The per-couple public wedding website and later PRD modules remain planned after those workspace features.
+
 ### 2026-12-04 — Responsive landing and workspace access invitations
 
 - Refined the mobile landing hero image collage so the main couple photo, supporting image, caption, and arch scale to narrow screens without clipping.
@@ -13,8 +22,8 @@
 - The workspace sidebar's “Invitations & RSVPs” item now opens the working Guest list/invitation flow. Mobile quick navigation uses “Invites” and opens the same Guest list.
 - Manually verified task date creation and editing in the local workspace; both displayed the saved July 2027 date. Removed the temporary QA task afterward.
 
-- **Status date:** 2026-12-04
-- **Overall state:** MVP foundations in progress; local development preview available
+- **Status date:** 2026-12-20
+- **Overall state:** The task, event, guest invitation, RSVP, expense tracking, Admin access management, and Admin wedding settings flows are implemented in the local branch. The three newest workspace features have not yet passed manual QA or been committed, pushed, and deployed. A Vercel deployment exists; production readiness and unrestricted email delivery need confirmation.
 - **Current working branch:** `dev`
 
 This is the living snapshot of product scope, delivery progress, decisions, and next work. `Done` means the capability is present in the code, not that it has passed production readiness review. Update the snapshot when a milestone or product decision changes, then append a dated entry to the log. Keep routine implementation details in commits and pull requests rather than logging every line-level edit here.
@@ -35,7 +44,7 @@ The couple-facing product should bring together the public wedding experience an
 | Helper access | Only Admins can invite or remove Managers. An Admin sends a helper an email invitation and may also copy a private link; after signing up or signing in and accepting, the helper becomes a Manager for that specific wedding. Managers cannot invite or remove other Managers. Managers may send guest invitations. A Manager may assist other couples without creating another Admin wedding. |
 | Guest access | Guests do not create accounts. Admins and Managers may send wedding-scoped personal invitation links that open directly to the guest's invitation and RSVP page. This personal invitation is separate from both the product landing page and the couple's public wedding homepage. |
 | V1 password recovery | No “Forgot password” or self-service password reset in V1. Email verification and other security protections remain separate requirements. |
-| Dashboard visibility | The comprehensive, all-wedding overview is for Admins. Recommended Manager access is a limited work area for assigned tasks; its exact scope needs confirmation before implementation. |
+| Dashboard visibility | The comprehensive wedding overview is for Admins. Managers have a basic workspace landing page and access to event and guest tools; Manager task/dashboard scope remains limited and needs a separate product decision. |
 | Sign-in destination | Admins land directly on the couple's dashboard. Preserve an explicitly requested private workspace URL through sign-in. |
 | Product shape | A wedding website for guests plus a private planning workspace for the couple and invited helpers. |
 
@@ -44,31 +53,60 @@ The couple-facing product should bring together the public wedding experience an
 | Area | Status | Current implementation / remaining work |
 |---|---|---|
 | Brand and public landing page | **Implemented (baseline)** | Responsive Make My Marriage landing page and brand lockup are in the app. Mobile hero imagery has been adjusted against the latest Stitch mobile reference. The guest-facing site for an individual wedding still needs to be built. |
-| Local database setup | **Implemented (baseline)** | Server-only MongoDB connection, environment template, and database index setup script are present. MongoDB Node.js driver 6.22 is used with the project's Node 20.9 minimum. Existing data must be checked before applying the one-Admin-wedding unique index if legacy duplicate Admin memberships exist. |
+| Database and environment setup | **Implemented (baseline)** | Server-only MongoDB connection, environment template, and database index setup script are present. MongoDB Node.js driver 6.22 is used with the project's Node 20.9 minimum. The user reports connecting Atlas and configuring Vercel; production data, index migration, and backup readiness have not been audited here. |
 | Account registration and sign-in | **Implemented (baseline)** | Email/password registration and sign-in, password hashing, session creation, and sign-out endpoints exist. Email verification and rate limiting are not implemented. Self-service password recovery is intentionally out of V1. |
 | Request hardening | **In progress** | Inputs are validated and same-origin checks are used. JSON size checking currently relies on `Content-Length`; a streamed body limit is still needed. Sign-out UI should report a failed revocation instead of silently resetting. |
-| Wedding setup | **Implemented (baseline)** | Signed-in users can enter couple names, date, and venue; the creator becomes Admin. The API and partial unique index enforce at most one active Admin wedding per account. Editing setup details remains future work. |
-| Workspace access | **Implemented (first slice)** | Membership-scoped private workspace and Admin-only partner/Manager invitation creation, optional Resend email, copyable expiring links, acceptance, invitation revocation, and Manager removal are implemented. Email ownership verification and rate limits remain outstanding before production. |
-| Couple dashboard | **Implemented (baseline)** | Admin-only responsive dashboard follows the Stitch desktop and mobile designs, shows the couple's real wedding details, task progress, upcoming events, and guest invitation/RSVP/confirmed-attendance counts. Expense metrics remain unavailable until that module is built. |
+| Wedding setup and settings | **Implemented (baseline; settings local)** | Signed-in users can create a wedding and become its first Admin. Admins can now edit couple names, date, and venue from Wedding settings; the workspace slug remains stable. The API and partial unique index enforce at most one active Admin wedding per account. |
+| Workspace access and Manager controls | **Implemented (first slice; dedicated page local)** | Membership-scoped private workspace, Admin-only partner/Manager invitations, account acceptance, copyable expiring links, invitation revocation, and Manager removal are implemented. The dashboard now links to a dedicated Admin-only People & access page. Email ownership verification and access-invitation rate limits remain outstanding. |
+| Couple dashboard | **Implemented (baseline; expense summary local)** | Admin-only responsive dashboard follows the Stitch desktop and mobile designs, shows the couple's real wedding details, task progress, upcoming events, guest invitation/RSVP/confirmed-attendance counts, and a pending/paid expense summary. |
 | Wedding tasks | **Implemented (baseline)** | Admins share a wedding-scoped task list with create, edit, due date, complete/reopen, remove, and status filters. The task page keeps workspace navigation visible on desktop and mobile. Managers do not have task access in this milestone; define their assigned-task permissions before extending the feature. |
 | Wedding events and schedule | **Implemented (baseline)** | Admins and Managers can create and edit wedding-scoped events as drafts, publish/unpublish them, and archive/remove them. Saving edits to a published event returns it to draft for review. The Admin dashboard shows published upcoming events; the planner shows all active drafts and published events. |
-| Guest list, invitations, and RSVPs | **Implemented (first slice; sender setup pending)** | Admins and Managers can add guests and assign them only to published functions, send a personalized Resend email, and remove guests (which revokes their active link). Guests need no account; each high-entropy invitation token is stored as a hash, exchanged for an HttpOnly cookie, shows only assigned published events, and allows separate RSVP/party-count replies. Draft or unpublished events cannot be assigned, included in sent invitations, or receive RSVPs. Delivery status is tracked as SENT/FAILED; provider webhooks, batch sending, retry queue, and detailed delivery tracking remain future work. Configure `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` before sending real invitations. |
+| Guest list, invitations, and RSVPs | **Implemented (first slice; manually exercised)** | Admins and Managers can add guests, assign published functions, send personal invitations, and remove guests (revoking their active link). Guests need no account; invitation tokens are hashed at rest and exchanged for an HttpOnly cookie; RSVPs are event-specific. The user reports one successful email and RSVP reflected on the dashboard. Current production sender configuration and general delivery limits have not been verified. Provider webhooks and detailed delivery reporting remain future work; previous failures have not been tied to a daily quota. |
 | Public wedding website editor | **Not started** | Per-wedding guest-facing pages, theme/content editing, and preview/publish behavior remain to be built. |
-| Manager access | **Not started** | Admin-only invite, accept, and revoke flows are not yet present in the product. |
-| Gallery, livestream, vendors, expenses | **Not started** | These are in the product reference docs but have no working feature flows in the current app. |
-| Production deployment | **Not started** | Local preview is available; production hosting, production database, monitoring, and operational readiness are not established here. |
+| Expenses | **Implemented locally (first slice)** | Admins and Managers can add, edit, and remove wedding-scoped actual expenses with category, vendor, date, payable, and paid amounts. The list loads 50 at a time with a Load older expenses control; totals and expense count come from a server-side aggregate across every record, matching the dashboard summary. Pending and payment status are calculated from integer paise. Budget planning and receipts are not included. Manual QA and deployment remain. |
+| People & access page | **Implemented locally (first slice)** | The Admin-only page provides the existing partner/Manager invitation, pending invite revocation, and Manager removal controls. Managers do not receive access-management controls. Manual QA and deployment remain. |
+| Wedding settings | **Implemented locally (first slice)** | Admins can edit couple names, date, and venue. Managers cannot change these fields. Manual QA and deployment remain. |
+| Gallery | **Implemented locally (first slice; Tigris setup required)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Tigris credentials and bucket CORS still need configuring, followed by manual QA. |
+| Livestream and vendors | **Not started** | These later PRD modules do not yet have working product flows. |
+| Production deployment | **Deployed (Vercel; readiness in progress)** | A Vercel deployment and production URL exist. A complete production security, database migration, backup, monitoring, and operational review has not been recorded. |
 
 ## Suggested next milestones
 
 These are sequencing recommendations, not implemented commitments. Keep each milestone small enough to review and demonstrate.
 
-1. **Finish the account and access foundation:** email verification, request-rate limits and byte limits, and visible sign-out errors; then build partner Admin and Manager invitations.
-2. **Build the wedding website itself:** editable guest-facing content and theme, with a safe preview/publish flow.
-3. **Complete guest management:** guest editing, invitation batch/retry workflows, provider webhooks, and delivery reporting.
-4. **Add later modules from the PRD:** gallery, livestream, vendor discovery, and expense tracking.
-5. **Prepare production:** security review, automated checks, backups, monitoring, and deployment configuration before real couple data is used.
+1. **Manually review these workspace features:** Expenses, People & access, and Wedding settings; then commit, push, and deploy the reviewed changes.
+2. **Build the per-couple guest website:** public event information with editable content/theme and an explicit preview/publish flow.
+3. **Finish email and account hardening:** verify production sender settings for general guest email, make provider failures diagnosable, and add email verification, endpoint rate limits, streamed request-size limits, and visible sign-out errors.
+4. **Continue later PRD modules:** livestream and vendor discovery.
+5. **Complete production operations:** security review, index/data migration review, backups, monitoring, and recovery procedures.
 
 ## Update log
+
+### 2026-12-21 — Gallery foundation and expense pagination
+
+- Removed the fixed 500-expense list ceiling. Expense records now load 50 at a time with older pages available, while page totals come from a server aggregation over all expenses, matching the dashboard summary.
+- Built the first wedding gallery slice: main and event-scoped guest links, local QR generation, direct browser uploads to private Tigris storage, MongoDB photo metadata, verified image types/size, paginated viewing, and Admin/Manager deletion.
+- Switched the storage adapter to Tigris at the user's direction. Photo storage remains unavailable until Tigris credentials are configured in local and deployment environments and bucket CORS allows the app origin. Its free tier has monthly storage/request caps; usage beyond those caps can cost money.
+- TypeScript typecheck passed; manual QA and production storage setup remain.
+
+### 2026-12-21 — Expense list pagination and totals
+
+- Fixed the 500-record ceiling by paging through expenses 50 at a time so older records remain accessible for review and editing.
+- The Expenses page now gets payable, paid, pending, and count totals from a wedding-scoped server aggregation across all records, matching the dashboard calculation regardless of how many rows are loaded.
+- Added a visible “Showing X of Y expenses” count and a control to load older records. TypeScript typecheck and diff whitespace checks passed; manual QA remains.
+
+### 2026-12-20 — Confirmed next workspace features
+
+- Confirmed that Expenses, a dedicated People & access page, and Wedding settings have not started and are the next features to build.
+- Existing partner/Manager invitations and guest invitations/RSVPs remain part of the current product baseline; they are not counted as new work for these modules.
+
+### 2026-12-20 — Expenses, People & access, Wedding settings, and guest navigation
+
+- Consolidated the workspace navigation into one “Guests & RSVPs” entry because guest invitation management and RSVP tracking are the same product area.
+- Added wedding-scoped expense create, edit, and remove flows for Admins and Managers. Payable and paid amounts are saved as integer paise; pending and payment status are derived by the server. Added payable, paid, and pending totals to the Admin dashboard. No budget planner or receipt uploads were added.
+- Moved partner and Manager access controls to a dedicated Admin-only People & access page and kept a summary link on the Admin dashboard. Manager access remains limited to wedding data features.
+- Added an Admin-only Wedding settings page to edit the couple's names, wedding date, and venue without changing the workspace slug.
+- Updated local product status to reflect the implementation. TypeScript typecheck and `git diff --check` passed; manual QA, commit, push, and deployment remain.
 
 ### 2026-12-01 — V1 password recovery and dashboard roles
 
@@ -121,7 +159,7 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 ### 2026-12-04 — Partner and Manager invitation flow
 
 - Confirmed that the first Admin can invite their partner with an email and a copyable private link. The partner can create an account or sign into an existing one, accept the invitation, and become the wedding's second Admin.
-- Confirmed that only an Admin can invite helpers as Managers. Helpers follow the same account and acceptance flow, then receive Manager access scoped to that wedding. Manager invitation controls remain unimplemented.
+- Confirmed that only an Admin can invite helpers as Managers. Helpers follow the same account and acceptance flow, then receive Manager access scoped to that wedding. At the time of this entry, the controls were still being built; later work implemented the invitation, acceptance, and removal flows.
 
 ### 2026-12-01 — Admin dashboard design implementation
 

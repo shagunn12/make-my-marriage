@@ -18,7 +18,7 @@ export default async function WeddingTasksPage({ params }: { params: Promise<{ s
     <aside className="admin-sidebar">
       <div className="admin-brand"><BrandLockup/><span>WEDDING WORKSPACE</span></div>
       <p className="admin-nav-caption">YOUR WORKSPACE</p>
-      <WorkspaceNavigation weddingSlug={slug} activeItem="Tasks"/>
+      <WorkspaceNavigation weddingSlug={slug} activeItem="Tasks" role={membership.role}/>
       <div className="admin-sidebar-bottom">
         <div className="admin-sidebar-couple"><span className="admin-avatar-mark">{membership.brideName.slice(0, 1)}{membership.groomName.slice(0, 1)}</span><span><strong>{membership.brideName} &amp; {membership.groomName}</strong><small>Admin workspace</small></span></div>
       </div>
@@ -33,6 +33,6 @@ export default async function WeddingTasksPage({ params }: { params: Promise<{ s
         <WeddingTasks workspaceSlug={slug} initialTasks={tasks}/>
       </div>
     </div>
-    <WorkspaceBottomNavigation weddingSlug={slug} activeItem="Tasks"/>
+    <WorkspaceBottomNavigation weddingSlug={slug} activeItem="Tasks" role={membership.role}/>
   </main>;
 }
