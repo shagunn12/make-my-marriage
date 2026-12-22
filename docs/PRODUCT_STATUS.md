@@ -23,7 +23,7 @@
 - Manually verified task date creation and editing in the local workspace; both displayed the saved July 2027 date. Removed the temporary QA task afterward.
 
 - **Status date:** 2026-12-22
-- **Overall state:** Task, event, guest invitation, RSVP, expense tracking, Admin access management, wedding settings, and the first Gallery slice are committed and pushed on `dev`. Expenses, People & access, Wedding settings, and Gallery still need manual QA; Gallery also needs Tigris credentials and bucket CORS configured. A Vercel deployment exists; production readiness and unrestricted email delivery need confirmation.
+- **Overall state:** Task, event, guest invitation, RSVP, expense tracking, Admin access management, wedding settings, and the first Gallery slice are committed and pushed on `dev`. Expenses, People & access, Wedding settings, and Gallery still need manual QA. Local Tigris storage is configured and verified; production Tigris variables still need to be added in Vercel. A Vercel deployment exists; production readiness and unrestricted email delivery need confirmation.
 - **Current working branch:** `dev`
 
 This is the living snapshot of product scope, delivery progress, decisions, and next work. `Done` means the capability is present in the code, not that it has passed production readiness review. Update the snapshot when a milestone or product decision changes, then append a dated entry to the log. Keep routine implementation details in commits and pull requests rather than logging every line-level edit here.
@@ -66,7 +66,7 @@ The couple-facing product should bring together the public wedding experience an
 | Expenses | **Implemented (first slice; pushed on `dev`)** | Admins and Managers can add, edit, and remove wedding-scoped actual expenses with category, vendor, date, payable, and paid amounts. The list loads 50 at a time with a Load older expenses control; totals and expense count come from a server-side aggregate across every record, matching the dashboard summary. Pending and payment status are calculated from integer paise. Budget planning and receipts are not included. Manual QA and deployment remain. |
 | People & access page | **Implemented (first slice; pushed on `dev`)** | The Admin-only page provides the existing partner/Manager invitation, pending invite revocation, and Manager removal controls. Managers do not receive access-management controls. Manual QA and deployment remain. |
 | Wedding settings | **Implemented (first slice; pushed on `dev`)** | Admins can edit couple names, date, and venue. Managers cannot change these fields. Manual QA and deployment remain. |
-| Gallery | **Implemented (first slice; pushed on `dev`; Tigris setup required)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Tigris credentials and bucket CORS still need configuring, followed by manual QA. |
+| Gallery | **Implemented (first slice; pushed on `dev`; local storage verified)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Local Tigris bucket and browser CORS are configured. Add Tigris variables in Vercel and complete manual QA before deployment. |
 | Livestream and vendors | **Not started** | These later PRD modules do not yet have working product flows. |
 | Production deployment | **Deployed (Vercel; readiness in progress)** | A Vercel deployment and production URL exist. A complete production security, database migration, backup, monitoring, and operational review has not been recorded. |
 
@@ -85,7 +85,13 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 ### 2026-12-22 — Gallery committed and pushed
 
 - Committed and pushed the first Gallery slice and Tigris storage configuration to `dev`, including guest album links, QR codes, upload and review flows, and the workspace navigation entry.
-- Tigris credentials and bucket CORS are still needed before photo storage can be used; manual QA and deployment remain.
+- Local Tigris credentials and bucket CORS were configured after this commit; manual QA and production deployment remain.
+
+### 2026-12-22 — Local Gallery storage configured
+
+- Created the configured Tigris bucket and set browser CORS for `http://localhost:3000` and the current Vercel site.
+- Verified a presigned image upload and bucket read, then removed the temporary test object. TypeScript typecheck passed.
+- Production storage still needs the Tigris variables added to Vercel before Gallery is deployed; manual Gallery QA remains.
 
 ### 2026-12-21 — Gallery foundation and expense pagination
 
