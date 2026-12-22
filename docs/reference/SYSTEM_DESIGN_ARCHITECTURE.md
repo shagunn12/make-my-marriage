@@ -4,7 +4,7 @@ V1 technical architecture and implementation blueprint
 
 | **Product scope**   | Many couples; one Admin wedding per account; up to 5,000 guests per wedding |
 |---------------------|----------------------------------------------------------------------------|
-| **Selected stack**  | Next.js + Node.js modular monolith, Vercel, MongoDB cluster, Cloudflare R2 |
+| **Selected stack**  | Next.js + Node.js modular monolith, Vercel, MongoDB cluster, Tigris |
 | **User roles**      | Admin (bride and groom), Manager (family members), Guest (no account)      |
 | **Document status** | Architecture proposal; provider-specific decisions clearly marked          |
 | **Prepared**        | 16 October 2026                                                            |
@@ -13,7 +13,7 @@ V1 technical architecture and implementation blueprint
 
 ## Executive Summary
 
-Make My Marriage is a multi-wedding web application where each couple creates a private workspace to plan and coordinate events, guests, event-by-event RSVPs, vendor discovery, shared photographs, the main-ceremony livestream and actual expense tracking. Its architecture is a modular monolith: one Next.js application deployed on Vercel, with server-side Route Handlers and domain modules running on Node.js. MongoDB stores structured wedding data; Cloudflare R2 stores photo objects and optional receipts.
+Make My Marriage is a multi-wedding web application where each couple creates a private workspace to plan and coordinate events, guests, event-by-event RSVPs, vendor discovery, shared photographs, the main-ceremony livestream and actual expense tracking. Its architecture is a modular monolith: one Next.js application deployed on Vercel, with server-side Route Handlers and domain modules running on Node.js. MongoDB stores structured wedding data; Tigris stores photo objects and optional receipts.
 
 The service supports many couples overall, with one wedding website per couple. An account can hold only one active ADMIN membership and therefore cannot create another couple-owned wedding; Managers can be invited into other couples’ workspaces.
 
@@ -26,7 +26,7 @@ The architecture is deliberately not microservices-based. A single codebase keep
 <thead>
 <tr class="header">
 <th><p><strong>Recommended V1 principle</strong></p>
-<p>Use MongoDB as the authoritative source for wedding records and job status; use R2 for file bytes; use short-lived, narrowly scoped URLs for uploads and viewing; and never give the browser storage credentials or photo-delete capability.</p></th>
+<p>Use MongoDB as the authoritative source for wedding records and job status; use Tigris for file bytes; use short-lived, narrowly scoped URLs for uploads and viewing; and never give the browser storage credentials or photo-delete capability.</p></th>
 </tr>
 </thead>
 <tbody>
@@ -81,7 +81,7 @@ The architecture is deliberately not microservices-based. A single codebase keep
 | Many weddings, many users | Every wedding-owned record and request is scoped to a workspace membership; prevent cross-workspace reads and writes. |
 | Up to 5,000 guests      | Paginated lists, indexed queries, batched emails and load-tested RSVP endpoints.                            |
 | Simple guest experience | No guest account; secure bearer links for RSVP and gallery access.                                          |
-| Photo bursts            | Browser uploads directly to R2; application server handles authorization and metadata, not the photo bytes. |
+| Photo bursts            | Browser uploads directly to Tigris; application server handles authorization and metadata, not the photo bytes. |
 | Sensitive permissions   | Server-side policy checks for every administrative mutation; Admin/Manager separation enforced centrally.   |
 | Reliable reminders      | Persist message jobs before sending; retry safely; track provider delivery events.                          |
 
@@ -152,7 +152,7 @@ Use a central authorization layer (for example, requireSession(), requireWedding
 
 <img src="assets/system-design/media/image1.png" style="width:6.65in;height:2.66383in" />
 
-*Figure 1. Logical architecture. R2 object access is mediated by short-lived signed URLs; application secrets remain server-side.*
+*Figure 1. Logical architecture. Tigris object access is mediated by short-lived signed URLs; application secrets remain server-side.*
 
 ### 3.1 Selected stack
 
@@ -161,7 +161,7 @@ Use a central authorization layer (for example, requireSession(), requireWedding
 | Web + server     | Next.js App Router on Node.js                               | Landing page, login, role-based dashboards, guest invitation/RSVP pages, Route Handlers and server-side services. Next.js Route Handlers support standard HTTP methods and fit the proposed single-codebase API model \[R1\]. |
 | Hosting          | Vercel                                                      | Build/deploy Next.js, environments, server-side functions and scheduled endpoint invocation where appropriate.                                                                                                                |
 | Database         | MongoDB cluster; MongoDB Atlas recommended                  | Structured domain records, status transitions, audit events, invitation/email jobs and indexes.                                                                                                                               |
-| Object storage   | Cloudflare R2                                               | Original images, derived thumbnails (if generated), and optional expense receipts. Bucket should remain private.                                                                                                              |
+| Object storage   | Tigris                                               | Original images, derived thumbnails (if generated), and optional expense receipts. Bucket should remain private.                                                                                                              |
 | Email            | Resend proposed, behind an adapter                          | Transactional invitations, reminders, delivery callbacks and bounce tracking. Provider selection can be confirmed during implementation.                                                                                      |
 | Background jobs  | Durable job/outbox pattern; runner provider/plan to confirm | Batch delivery, retries, reminder scheduling, cleanup and optional thumbnail processing.                                                                                                                                      |
 | Vendor discovery | External places/search API; provider TBD                    | Search nearby vendors around venue coordinates; keep API keys on the server.                                                                                                                                                  |
@@ -176,7 +176,7 @@ Inside Next.js, prefer Server Components for read-heavy pages where appropriate 
 ### 3.3 Core principles
 
 - MongoDB is the source of truth for users, memberships, invitations, RSVP statuses, photo metadata, expenses and job state.
-- R2 is the source of truth for file bytes. Store an object key in MongoDB, not the raw file content.
+- Tigris is the source of truth for file bytes. Store an object key in MongoDB, not the raw file content.
 - All external provider access goes through server-side adapters with timeouts, safe error handling and secrets stored as environment variables.
 - Use pagination, server-side filtering and indexes for all potentially large lists.
 - Use idempotent mutations and durable job records so retries do not create duplicate invitations or corrupt counts.
@@ -192,7 +192,7 @@ Inside Next.js, prefer Server Components for read-heavy pages where appropriate 
 | guests         | Guest contact details, duplicate detection, event assignments.               | guests, eventInvitations                    |
 | rsvp           | Per-event RSVP and companion-count constraints; attendance summaries.        | eventInvitations / RSVP fields              |
 | notifications  | Email templates, queue creation, delivery callbacks and reminders.           | emailJobs, emailEvents                      |
-| gallery        | QR scopes, upload intent, object verification, metadata and delete controls. | galleryLinks, photos; R2 objects            |
+| gallery        | QR scopes, upload intent, object verification, metadata and delete controls. | galleryLinks, photos; Tigris objects            |
 | expenses       | Expense records, categories, paid/pending arithmetic and totals.             | expenses                                    |
 | vendors        | Venue-location search proxy and provider normalization.                      | Optional short-lived cache only             |
 | audit          | Role changes, gallery deletions, expense edits and destructive actions.      | auditEvents                                 |
@@ -215,7 +215,7 @@ auth/ guests/ events/ rsvp/ gallery/ expenses/ vendors/ notifications/<br />
 lib/<br />
 db/ # MongoDB connection and index setup<br />
 auth/ # Sessions, password hashing, permissions<br />
-storage/ # R2 client and presigned URLs<br />
+storage/ # Tigris client and presigned URLs<br />
 email/ # Resend adapter and templates<br />
 validation/ # Shared input schemas<br />
 jobs/ # Dispatch, reminders, retries, cleanup<br />
@@ -309,7 +309,7 @@ The exact route names may change, but APIs should follow stable resource boundar
 | Guest invite + RSVP | GET /api/invites/{token}; PUT /api/invites/{token}/events/{eventId}/rsvp                                   | Public capability link; token grants access only to that guest and assigned event records. |
 | Gallery browsing    | GET /api/gallery/{galleryToken}/albums; GET /api/gallery/{galleryToken}/photos                             | Public capability link; only photos inside that link scope.                                |
 | Upload lifecycle    | POST /api/gallery/{token}/upload-intents; POST /api/gallery/{token}/uploads/{uploadId}/complete            | Public capability link plus rate limits. Server issues a short-lived, per-object PUT URL.  |
-| Photo deletion      | DELETE /api/photos/{photoId}                                                                               | ADMIN or MANAGER only; server deletes from R2 and reconciles metadata.                     |
+| Photo deletion      | DELETE /api/photos/{photoId}                                                                               | ADMIN or MANAGER only; server deletes from Tigris and reconciles metadata.                     |
 | Expenses            | GET/POST /api/expenses; PATCH/DELETE /api/expenses/{id}                                                    | ADMIN or MANAGER.                                                                          |
 | Vendor discovery    | GET /api/vendors/search?category=...&lat=...&lng=...                                                       | Public or management-accessible as product chooses; provider API key stays server-side.    |
 | Email webhook       | POST /api/webhooks/email-provider                                                                          | Provider-signed webhook; signature verification and idempotent handling required.          |
@@ -361,21 +361,21 @@ Validate all request bodies and parameters; use consistent HTTP status codes; pa
 
 <img src="assets/system-design/media/image2.png" style="width:5.5in;height:5.86944in" />
 
-*Figure 2. Direct-to-R2 upload flow. The guest receives no storage credentials and no DELETE capability.*
+*Figure 2. Direct-to-Tigris upload flow. The guest receives no storage credentials and no DELETE capability.*
 
 > **1.** Guest scans a function-specific QR code. The gallery page resolves an opaque, random link token to the permitted event scope.
 >
 > **2.** Guest selects an allowed image. The browser asks the Next.js API for an upload intent, including expected content type and size.
 >
-> **3.** Server validates token, scope, rate limits, allowed type, maximum size and a random object key; it returns a short-lived R2 presigned PUT URL. R2 supports presigned GET/PUT/HEAD/DELETE; URLs are bearer tokens, so the app must only issue the operation and object scope the user needs \[R9\].
+> **3.** Server validates token, scope, rate limits, allowed type, maximum size and a random object key; it returns a short-lived Tigris presigned PUT URL. Tigris supports presigned GET/PUT/HEAD/DELETE; URLs are bearer tokens, so the app must only issue the operation and object scope the user needs \[R9\].
 >
-> **4.** Browser uploads directly to the private R2 bucket. This avoids sending file bytes through the Vercel function \[R3\].
+> **4.** Browser uploads directly to the private Tigris bucket. This avoids sending file bytes through the Vercel function \[R3\].
 >
 > **5.** Browser calls the completion endpoint. Server verifies the object exists and matches expected properties, then stores photo metadata in MongoDB.
 >
 > **6.** Gallery query returns metadata and short-lived GET URLs scoped to listed photos. Photos appear immediately once metadata is committed.
 >
-> **7.** For deletion, an authenticated Admin/Manager route checks role, deletes the R2 object server-side and updates metadata/audit state. The guest never receives a DELETE URL.
+> **7.** For deletion, an authenticated Admin/Manager route checks role, deletes the Tigris object server-side and updates metadata/audit state. The guest never receives a DELETE URL.
 
 ### 7.5 Expense updates
 
@@ -406,7 +406,7 @@ Vendor search uses stored venue coordinates and calls the chosen places provider
 ### 8.3 Gallery links and storage
 
 - Treat gallery links as shareable bearer capabilities: anyone who receives a link may view/upload within its scope. Tell the wedding team this is link-based access, not identity verification.
-- Keep the R2 bucket private. Do not enable a public bucket for the private shared gallery by default.
+- Keep the Tigris bucket private. Do not enable a public bucket for the private shared gallery by default.
 - Issue presigned PUT URLs for one server-generated object key and short duration; never issue DELETE URLs to guests. Issue GET URLs only for objects returned by a valid gallery scope.
 - Allow only image types supported by V1; set a per-file maximum (proposed initial cap: 15 MB), per-link/IP rate limits, upload quotas and total storage alerting. Verify file signature/magic bytes rather than relying only on browser MIME type.
 - Use random object keys; do not include guest email or names in key paths. Prevent overwrites by generating a unique key per upload.
@@ -417,7 +417,7 @@ Vendor search uses stored venue coordinates and calls the chosen places provider
 - Store all credentials and API keys in Vercel environment variables or the chosen provider secret store. Never commit them or expose them with a NEXT_PUBLIC\_ prefix. Vercel documents server-side environment variables for runtime/build use \[R10\].
 - Validate and sanitize user-supplied text; escape content in email templates; do not accept remote URLs as upload destinations.
 - Verify webhook signatures and deduplicate webhook event IDs before changing delivery state.
-- Use HTTPS everywhere, least-privilege database and R2 credentials, separate development/staging/production secrets and dependency updates.
+- Use HTTPS everywhere, least-privilege database and Tigris credentials, separate development/staging/production secrets and dependency updates.
 - Define privacy/retention language for guest contact data and shared photographs; only retain data needed for the product.
 
 ## 9. Email Delivery, Reminders and Background Jobs
@@ -475,7 +475,7 @@ A scheduled reminder scan creates durable jobs; email sending itself is processe
 |-------------------|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
 | Local development | Feature work, mock/stub integrations, local test data.     | Use non-production credentials and synthetic guest data.                                                       |
 | Preview / staging | Test deployment of branch/PR changes and end-to-end flows. | Separate database/bucket/email domain where practical; prevent accidental real invitations.                    |
-| Production        | Actual wedding workspace.                                  | Production secrets only; verified sending domain; private R2 bucket; backups enabled; restrictive team access. |
+| Production        | Actual wedding workspace.                                  | Production secrets only; verified sending domain; private Tigris bucket; backups enabled; restrictive team access. |
 
 ### 10.2 Deployment flow
 
@@ -493,7 +493,7 @@ A scheduled reminder scan creates durable jobs; email sending itself is processe
 
 - Browser to Vercel: HTTPS application pages and API calls.
 - Vercel server to MongoDB Atlas: TLS database connection, restricted database user, IP/network access configured for the chosen Vercel deployment pattern.
-- Browser to R2: direct HTTPS upload/download only through short-lived presigned URLs issued by the server.
+- Browser to Tigris: direct HTTPS upload/download only through short-lived presigned URLs issued by the server.
 - Vercel server to Resend/vendor provider: HTTPS with server-only API credentials.
 - Provider webhooks to Vercel: public HTTPS endpoint with signature validation, replay/duplicate handling and narrow accepted event types.
 
@@ -505,8 +505,8 @@ A scheduled reminder scan creates durable jobs; email sending itself is processe
 |---------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Email provider unavailable            | Keep jobs queued; retry transient errors with backoff; expose failed status to Admin/Manager.                                                      |
 | Email webhook delayed/replayed        | Process idempotently; delivery state may lag but invitation and RSVP data remains intact.                                                          |
-| R2 upload interrupted                 | Client can retry using a valid/unexpired upload URL or request a new intent; do not create a visible photo until completion verification succeeds. |
-| Upload succeeds but Mongo write fails | Keep upload intent state; allow safe reconciliation or cleanup of orphan R2 objects. Do not silently lose metadata.                                |
+| Tigris upload interrupted                 | Client can retry using a valid/unexpired upload URL or request a new intent; do not create a visible photo until completion verification succeeds. |
+| Upload succeeds but Mongo write fails | Keep upload intent state; allow safe reconciliation or cleanup of orphan Tigris objects. Do not silently lose metadata.                                |
 | Duplicate RSVP request                | Use idempotent update semantics; one current RSVP record per guest/event pair.                                                                     |
 | MongoDB unavailable                   | Return a clear retryable error; never claim RSVP/expense update succeeded unless it was persisted.                                                 |
 | Vendor provider fails                 | Show a recoverable error and keep wedding management pages functioning; vendor discovery is non-critical to RSVP/gallery.                          |
@@ -515,14 +515,14 @@ A scheduled reminder scan creates durable jobs; email sending itself is processe
 ### 11.2 Logging and metrics
 
 - Structured server logs should include request ID, route/action, outcome, duration and safe entity IDs; never log passwords, raw tokens, signed URLs or full sensitive payloads.
-- Track API error rates/latency, MongoDB query latency, email queue age/depth, delivery/bounce rates, RSVP update failures, R2 upload failure rate, storage volume and photo deletion actions.
+- Track API error rates/latency, MongoDB query latency, email queue age/depth, delivery/bounce rates, RSVP update failures, Tigris upload failure rate, storage volume and photo deletion actions.
 - Alert on repeated email failures, growing queue backlog, unusual gallery traffic, storage threshold, database connectivity issues and failed scheduled jobs.
 - Maintain an audit trail for Admin changes, Manager grants/revocations, gallery deletions, expense edits and archive/delete operations.
 
 ### 11.3 Backup and recovery
 
 - Enable MongoDB Atlas backup/PITR capabilities appropriate to the selected cluster tier and budget; confirm restore procedures before production.
-- Keep R2 objects in a private bucket and establish a way to inventory objects against photo metadata. Consider versioning or a recoverable delete workflow if the family wants protection from accidental Admin/Manager deletions.
+- Keep Tigris objects in a private bucket and establish a way to inventory objects against photo metadata. Consider versioning or a recoverable delete workflow if the family wants protection from accidental Admin/Manager deletions.
 - Document a recovery point objective (RPO) and recovery time objective (RTO) before launch. Proposed initial target: no more than 24 hours of data loss and restoration within one business day; tighter targets require matching plan capabilities and testing.
 - Perform a test restore using staging data, and verify both database records and a sample of stored photographs.
 
@@ -538,7 +538,7 @@ The following values are engineering planning assumptions, not user-facing hard 
 |-----------------------------|--------------------------|---------------------------------------------------------------------------------------------|
 | Primary guests              | Up to 5,000              | Batch email sending, indexing, paginated management screens and query plans.                |
 | Concurrent gallery visitors | 100                      | Read concurrency, image delivery, short-lived URL generation and CDN/cache strategy.        |
-| Concurrent uploads          | 25                       | Upload-intent throttling, R2 CORS and client retries; the browser uploads directly to R2.   |
+| Concurrent uploads          | 25                       | Upload-intent throttling, Tigris CORS and client retries; the browser uploads directly to Tigris.   |
 | Photo count                 | 15,000                   | Pagination, thumbnail generation and object inventory.                                      |
 | Average original image      | 5 MB planning assumption | Approximately 75 GB of original image data for 15,000 photos, before thumbnails and growth. |
 | Suggested per-image cap     | 15 MB initial proposal   | Limits abuse and extreme upload sizes; allow adjustment after testing.                      |
@@ -595,7 +595,7 @@ The following values are engineering planning assumptions, not user-facing hard 
 | 1\. Foundation                   | Next.js/Vercel project, MongoDB cluster connection, environment separation, auth, role middleware, first Admin bootstrap. | Admin/Manager sessions work; Manager cannot access Admin-only role operations; secrets stay server-side. |
 | 2\. Wedding core                 | Wedding settings, events, guest records, event assignments and duplicate warnings.                                        | Event and guest CRUD; indexes installed; lists paginated.                                                |
 | 3\. Invitations + RSVP           | Guest-specific links, email provider adapter, outbox/jobs, batch invitation UI, RSVP pages and reminder scheduling.       | Per-event RSVP works; repeated sends/RSVP writes are idempotent; provider errors are visible.            |
-| 4\. Gallery                      | Private R2 bucket, scoped QR tokens, presigned upload and read URLs, photo metadata, delete authorization.                | Guests can view/upload only by link and cannot delete; files appear after verified metadata commit.      |
+| 4\. Gallery                      | Private Tigris bucket, scoped QR tokens, presigned upload and read URLs, photo metadata, delete authorization.                | Guests can view/upload only by link and cannot delete; files appear after verified metadata commit.      |
 | 5\. Expenses + vendors + YouTube | Expense CRUD and summaries, vendor search proxy, livestream settings/display.                                             | Payment arithmetic, venue-centered search and external stream link tested.                               |
 | 6\. Production hardening         | Audit logs, retries, alerts, backups, archive/delete flows, security tests and load tests.                                | Run restore drill; validate 5,000-guest batch and photo burst assumptions; production sign-off.          |
 
@@ -606,7 +606,7 @@ The following values are engineering planning assumptions, not user-facing hard 
 | Modular monolith, not microservices | Keeps multi-workspace product development and deployment simple for a small V1 team.                                | Tenant isolation must be enforced consistently; later split only if real scaling/team constraints appear. |
 | Next.js full stack on Vercel        | Keep UI and API in one deployable codebase; Route Handlers provide the HTTP boundary \[R1\].                       | Long-running tasks should be delegated to a job runner rather than handled inline.                   |
 | MongoDB referenced entities         | Guests, events, invitations, photos and jobs are queried/updated independently and can grow separately \[R5, R6\]. | Requires deliberate indexes and explicit consistency rules.                                          |
-| Private R2 + signed URLs            | Direct uploads avoid pushing large files through app functions while preserving scoped permissions \[R3\].         | Signed URLs are bearer tokens and must expire quickly and be limited to one operation/object \[R9\]. |
+| Private Tigris + signed URLs            | Direct uploads avoid pushing large files through app functions while preserving scoped permissions \[R3\].         | Signed URLs are bearer tokens and must expire quickly and be limited to one operation/object \[R9\]. |
 | Guest links instead of accounts     | Reduces friction for older guests and mobile RSVP.                                                                 | Links can be forwarded; use high entropy, revocation and scoped access.                              |
 | Durable outbox for emails           | Avoids duplicate or lost email sends during retries and deployments.                                               | Needs a worker/queue and provider-specific retry logic.                                              |
 | Aggregate paid amount in V1         | Matches the simple “paid / pending” feature.                                                                       | Does not retain a per-payment audit trail; could be added later if required.                         |
@@ -627,9 +627,9 @@ These references support the proposed integration patterns. Provider quotas, pla
 >
 > Cron schedule limits and plan-dependent frequency.
 
-**\[R3\] Cloudflare R2 reference architecture - Storing user generated content**
+**\[R3\] Tigris documentation - Object storage and presigned access**
 
-> [<u>https://developers.cloudflare.com/reference-architecture/diagrams/storage/storing-user-generated-content/</u>](https://developers.cloudflare.com/reference-architecture/diagrams/storage/storing-user-generated-content/)
+> [<u>https://www.tigrisdata.com/features/</u>](https://www.tigrisdata.com/features/)
 >
 > Direct-to-object-storage upload pattern with signed URLs.
 
@@ -663,9 +663,9 @@ These references support the proposed integration patterns. Provider quotas, pla
 >
 > Email delivery/bounce events and webhook verification.
 
-**\[R9\] Cloudflare R2 documentation - Presigned URLs**
+**\[R9\] Tigris documentation - Presigned URLs**
 
-> [<u>https://developers.cloudflare.com/r2/api/s3/presigned-urls/</u>](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+> [<u>https://www.tigrisdata.com/features/</u>](https://www.tigrisdata.com/features/)
 >
 > Supported signed operations and security treatment of URLs as bearer tokens.
 

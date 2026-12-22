@@ -1032,3 +1032,83 @@ a { color: inherit; }
 }
 
 .admin-dashboard .wedding-tasks-preview .wedding-task-form input { font-size: 12px; }
+
+.gallery-manager-layout { display: grid; gap: 16px; }
+.gallery-storage-note { padding: 18px 20px; border: 1px solid rgba(197,160,89,.55); border-radius: 4px; background: var(--gold-wash); color: var(--muted); }
+.gallery-storage-note strong { color: var(--regal-dark); font-size: 14px; }
+.gallery-storage-note p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; }
+.gallery-album-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.gallery-album-card { min-width: 0; display: grid; grid-template-columns: 120px minmax(0,1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.gallery-album-art { min-height: 156px; display: grid; place-content: center; gap: 8px; background: linear-gradient(145deg,#7a1426,#4e0b1c); color: #efd49a; text-align: center; }
+.gallery-album-art > span { font: 48px/1 var(--serif); }
+.gallery-album-art > small { font: 600 9px var(--label); letter-spacing: .12em; }
+.gallery-album-copy { min-width: 0; padding: 16px; }
+.gallery-album-copy h3 { margin: 5px 0; color: var(--regal-dark); font: 500 22px/1.1 var(--serif); overflow-wrap: anywhere; }
+.gallery-album-copy > p:not(.admin-eyebrow) { margin: 5px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.gallery-album-actions,.gallery-share-actions { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gallery-album-actions .admin-event-cta,.gallery-share-actions .admin-event-cta { min-height: 36px; padding-inline: 12px; font-size: 11px; }
+.gallery-album-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.gallery-text-button,.gallery-download-qr { padding: 5px 0; border: 0; background: none; color: var(--regal); font: 600 11px var(--label); text-decoration: underline; cursor: pointer; }
+.gallery-link-state { margin-top: 9px !important; color: #7b6d61 !important; }
+.gallery-no-events { padding: 10px 0 0; color: var(--muted); font-size: 12px; }
+.gallery-share-panel { border-color: rgba(197,160,89,.65); }
+.gallery-share-content { display: grid; grid-template-columns: 170px minmax(0,1fr); align-items: center; gap: 20px; }
+.gallery-share-content > img { width: 170px; height: 170px; border: 1px solid var(--line); }
+.gallery-share-content p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.gallery-share-content label { display: block; margin-bottom: 5px; color: var(--admin-ink); font: 600 10px var(--label); }
+.gallery-share-content input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--text); font: 400 12px var(--sans); }
+.gallery-photo-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.gallery-photo-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 3px; background: #fff; }
+.gallery-photo-card > a { display: block; aspect-ratio: 1; background: var(--surface-warm); }
+.gallery-photo-card img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.gallery-photo-card > div { min-width: 0; padding: 7px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.gallery-photo-card > div span { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-photo-card > div button { border: 0; background: transparent; color: var(--regal); font: 600 11px var(--label); cursor: pointer; }
+.gallery-photo-card > div button:disabled { opacity: .55; cursor: wait; }
+.gallery-message { padding: 0 4px; }
+
+.public-gallery-page { min-height: 100vh; padding: 0 24px; background: var(--paper); color: var(--text); }
+.public-gallery-header { min-height: 78px; max-width: 1160px; margin: 0 auto; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.public-gallery-header .brand-lockup-copy > span { display: none; }
+.public-gallery-hero { max-width: 850px; margin: 54px auto 34px; text-align: center; }
+.public-gallery-hero h1 { margin: 8px 0; color: var(--regal-dark); font: 500 clamp(38px,6vw,60px)/1.05 var(--serif); }
+.public-gallery-hero h1 span { color: var(--gold-deep); font-style: italic; }
+.public-gallery-hero > p:last-child { margin: 8px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.public-gallery-content { max-width: 1160px; margin: 0 auto; }
+.public-gallery-controls { min-height: 64px; margin-bottom: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.public-gallery-controls > label:first-child { display: grid; gap: 4px; color: var(--muted); font: 600 11px var(--label); text-transform: uppercase; }
+.public-gallery-controls select { min-width: min(360px,60vw); min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--regal-dark); font: 500 13px var(--sans); text-transform: none; }
+.gallery-upload-button { min-height: 40px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--regal); border-radius: 3px; background: var(--regal); color: #fff; font: 600 11px var(--label); letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
+.gallery-upload-button.is-disabled { opacity: .5; cursor: not-allowed; }
+.gallery-upload-button input { display: none; }
+.gallery-storage-note-public,.gallery-public-message { padding: 12px 14px; border: 1px solid rgba(197,160,89,.55); border-radius: 3px; background: var(--gold-wash); color: var(--muted); font-size: 12px; line-height: 1.55; }
+.gallery-public-photo-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.gallery-public-photo-grid a { overflow: hidden; aspect-ratio: 1; border: 5px solid #fff; box-shadow: 0 5px 20px rgba(74,35,27,.08); background: #eee8df; }
+.gallery-public-photo-grid img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s ease; }
+.gallery-public-photo-grid a:hover img { transform: scale(1.03); }
+.gallery-public-empty { min-height: 300px; padding: 34px; display: grid; align-content: center; justify-items: center; border: 1px dashed rgba(197,160,89,.65); background: rgba(255,255,255,.52); text-align: center; }
+.gallery-public-empty > span { color: var(--gold-deep); font-size: 28px; }
+.gallery-public-empty h2 { margin: 8px 0; color: var(--regal-dark); font: 500 29px var(--serif); }
+.gallery-public-empty p { max-width: 470px; margin: 4px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.gallery-more-button { min-height: 40px; margin: 20px auto; padding: 0 18px; display: block; border: 1px solid var(--gold); border-radius: 3px; background: transparent; color: var(--regal); font: 600 11px var(--label); text-transform: uppercase; cursor: pointer; }
+.gallery-more-button:disabled { opacity: .6; }
+.public-gallery-page .guest-invitation-footer { max-width: 1160px; margin: 44px auto 0; padding: 20px 0; border-top: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .gallery-album-grid { grid-template-columns: 1fr; }
+  .gallery-photo-grid,.gallery-public-photo-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .gallery-album-card { grid-template-columns: 82px minmax(0,1fr); }
+  .gallery-album-art { min-height: 150px; }
+  .gallery-album-art > span { font-size: 38px; }
+  .gallery-share-content { grid-template-columns: 1fr; justify-items: start; }
+  .gallery-photo-grid,.gallery-public-photo-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .public-gallery-page { padding-inline: 14px; }
+  .public-gallery-header { min-height: 68px; }
+  .public-gallery-hero { margin: 38px auto 24px; }
+  .public-gallery-controls { align-items: stretch; flex-direction: column; }
+  .public-gallery-controls select { width: 100%; min-width: 0; }
+  .gallery-upload-button { width: 100%; }
+  .gallery-public-empty { min-height: 250px; padding: 25px 16px; }
+}

@@ -7,13 +7,13 @@ MongoDB collections, relationships, indexes and data integrity rules
 | Version             | 1.0 — V1 design proposal                                         |
 | Date                | 19 October 2026                                                  |
 | Product scope       | Many couples on the platform; one Admin wedding per account; up to 5,000 primary invitees per wedding |
-| Application stack   | Next.js + Node.js on Vercel; MongoDB cluster; Cloudflare R2      |
+| Application stack   | Next.js + Node.js on Vercel; MongoDB cluster; Tigris      |
 | Status              | Draft for implementation review; open assumptions are called out |
 
 *Purpose: define a practical and secure document model before implementation. The design favors separate, indexed collections for records that are queried, updated or grown independently.*
 
 ## Executive Summary
-Make My Marriage is a multi-wedding planning and management application. Each couple creates a private workspace. MongoDB stores authoritative business records; Cloudflare R2 stores photo bytes. The database design must support workspace-scoped Admin and Manager permissions, event-level guest invitations and RSVPs, an overall party-size cap, photo metadata, expense totals, and reliable invitation/reminder jobs.
+Make My Marriage is a multi-wedding planning and management application. Each couple creates a private workspace. MongoDB stores authoritative business records; Tigris stores photo bytes. The database design must support workspace-scoped Admin and Manager permissions, event-level guest invitations and RSVPs, an overall party-size cap, photo metadata, expense totals, and reliable invitation/reminder jobs.
 
 The platform supports many couples, but an account can have only one active ADMIN wedding membership. A user may separately hold MANAGER memberships in weddings they help with. The database enforces the Admin limit with a partial unique index.
 
@@ -38,7 +38,7 @@ The principal modeling choice is to keep one document per primary guest and one 
 - Field types, enumerated states and validation rules.
 - Unique and compound indexes for the expected query patterns.
 - RSVP and companion-count consistency, duplicate guest handling, and expense arithmetic.
-- Photo-upload metadata and Cloudflare R2 workflow.
+- Photo-upload metadata and Tigris workflow.
 - Email job persistence, delivery webhooks, audit records and retention.
 
 ## 1. Scope and Confirmed Product Rules
@@ -53,7 +53,7 @@ The principal modeling choice is to keep one document per primary guest and one 
 | Additional attendees    | Fixed wedding-wide maximum of four companions; partySize is 1–5 including the primary guest.                                         |
 | Gallery                 | Function-level QR links; immediate visibility after upload verification; guests cannot delete any photos.                            |
 | Expenses                | Store total payable and amount paid in integer paise; calculate pending amount rather than making it an independent source of truth. |
-| Retention               | Admin-controlled archive/deletion lifecycle with explicit R2 cleanup and token revocation.                                           |
+| Retention               | Admin-controlled archive/deletion lifecycle with explicit Tigris cleanup and token revocation.                                           |
 
 ## 2. Database Design Principles
 - Use references for independently queried entities and for many-to-many relationships. Do not embed all events, guests, photos or invitations inside one wedding document.
@@ -63,14 +63,14 @@ The principal modeling choice is to keep one document per primary guest and one 
 - Store money in integer paise to avoid floating-point arithmetic. Currency is INR in V1.
 - Use unique indexes to enforce deduplication and relationship uniqueness. Enforce cross-document rules in service logic and transactions.
 - Prefer calculated totals over duplicated counters for V1. If measured performance later requires denormalized counters, update them atomically and add reconciliation jobs.
-- Use soft deletion / archival for important records. Physical deletion of photos also needs an R2 object-deletion operation.
+- Use soft deletion / archival for important records. Physical deletion of photos also needs an Tigris object-deletion operation.
 
 ## 3. Logical Collection Relationship Map
 The diagram below shows the main references. Dashed or optional relationships represent audit/creator associations rather than strict parent-child ownership.
 
 <img src="assets/database/media/image1.png" style="width:6.8in;height:5.3671in" />
 
-*Figure 1. Logical relationships between MongoDB collections. R2 stores the photo files referenced by photos.objectKey.*
+*Figure 1. Logical relationships between MongoDB collections. Tigris stores the photo files referenced by photos.objectKey.*
 
 ## 4. Collection Overview
 | **Collection**      | **Purpose**                                                 | **Growth / ownership**                         |
@@ -86,7 +86,7 @@ The diagram below shows the main references. Dashed or optional relationships re
 | eventInvitations    | Guest-to-event assignment plus that event RSVP.             | Potentially guests × events; indexed by event. |
 | guestAccessTokens   | Personalized guest invitation / RSVP link token hashes.     | Can rotate/revoke over time.                   |
 | galleryLinks        | Main-gallery and event-specific QR/link capability tokens.  | One or more links per scope.                   |
-| photos              | Photo metadata and R2 object keys.                          | Largest growing collection.                    |
+| photos              | Photo metadata and Tigris object keys.                          | Largest growing collection.                    |
 | tasks               | Shared wedding planning checklist.                          | One per Admin-created task; wedding-scoped.     |
 | expenses            | Total payable and paid amount per expense.                  | One per expense/bill in V1.                    |
 | emailJobs           | Durable queue for invitations and reminders.                | One per outbound message.                      |
@@ -401,21 +401,21 @@ Represents a QR code or shareable link for either one event gallery or the main 
 </table>
 
 ### 5.11 photos
-Stores metadata and state for photos whose bytes are stored in Cloudflare R2.
+Stores metadata and state for photos whose bytes are stored in Tigris.
 
 | **Field**                                             | **Type**              | **Rules / Notes**                                                                                                      |
 |-------------------------------------------------------|-----------------------|------------------------------------------------------------------------------------------------------------------------|
 | \_id                                                  | ObjectId              | Photo record ID.                                                                                                       |
 | weddingId / eventId                                   | ObjectId              | Required references; eventId is selected by event QR or main-gallery upload flow.                                      |
-| objectKey                                             | String                | Private R2 object key; unique within wedding. Do not treat a public URL as authority.                                  |
+| objectKey                                             | String                | Private Tigris object key; unique within wedding. Do not treat a public URL as authority.                                  |
 | contentType                                           | String                | Allowlist compatible image types; validate using file inspection, not only browser claims.                             |
 | sizeBytes                                             | Integer               | Must be within configured per-file maximum.                                                                            |
 | width / height                                        | Integer               | Optional dimensions recorded after verification.                                                                       |
 | checksumSha256                                        | String                | Optional integrity/deduplication aid.                                                                                  |
 | status                                                | Enum                  | PENDING_UPLOAD, ACTIVE, UPLOAD_FAILED, DELETED.                                                                        |
-| createdAt / verifiedAt / uploadIntentExpiresAt        | Date                  | ACTIVE only after server verifies the R2 object. Expired pending uploads must be cleaned up.                           |
-| deletedAt / deletedByUserId                           | Date / ObjectId       | Set for administrative deletion; remove bytes asynchronously from R2.                                                  |
-| cleanupState / cleanupAttempts / cleanupNextAttemptAt | Enum / Integer / Date | Tracks retryable R2 deletion: PENDING, PROCESSING, RETRY_WAIT or COMPLETED. Use a worker lease and idempotent deletes. |
+| createdAt / verifiedAt / uploadIntentExpiresAt        | Date                  | ACTIVE only after server verifies the Tigris object. Expired pending uploads must be cleaned up.                           |
+| deletedAt / deletedByUserId                           | Date / ObjectId       | Set for administrative deletion; remove bytes asynchronously from Tigris.                                                  |
+| cleanupState / cleanupAttempts / cleanupNextAttemptAt | Enum / Integer / Date | Tracks retryable Tigris deletion: PENDING, PROCESSING, RETRY_WAIT or COMPLETED. Use a worker lease and idempotent deletes. |
 
 <table>
 <colgroup>
@@ -424,7 +424,7 @@ Stores metadata and state for photos whose bytes are stored in Cloudflare R2.
 <thead>
 <tr class="header">
 <th><p><strong>Collection rules</strong></p>
-<p>Guest clients never receive delete capability. A photo is not visible in the gallery until upload completion is verified and metadata is committed. Failed/incomplete uploads must not appear in normal gallery queries. After deletion, set cleanupState=PENDING and let a retryable worker remove the R2 object; keep the MongoDB record for audit/reconciliation.</p></th>
+<p>Guest clients never receive delete capability. A photo is not visible in the gallery until upload completion is verified and metadata is committed. Failed/incomplete uploads must not appear in normal gallery queries. After deletion, set cleanupState=PENDING and let a retryable worker remove the Tigris object; keep the MongoDB record for audit/reconciliation.</p></th>
 </tr>
 </thead>
 <tbody>
@@ -461,7 +461,7 @@ Tracks bill-level total payable and amount paid. V1 deliberately does not store 
 | expenseDate                       | Date           | Date associated with the expense.                                                                     |
 | totalPayablePaise                 | Integer        | Non-negative amount in INR paise.                                                                     |
 | amountPaidPaise                   | Integer        | 0 \<= amountPaidPaise \<= totalPayablePaise.                                                          |
-| notes / receiptObjectKey          | String \| null | Optional notes and optional private R2 receipt reference.                                             |
+| notes / receiptObjectKey          | String \| null | Optional notes and optional private Tigris receipt reference.                                             |
 | status                            | Enum           | ACTIVE or VOID; prefer voiding to preserve audit history.                                             |
 | createdByUserId / updatedByUserId | ObjectId       | Management actor references.                                                                          |
 | createdAt / updatedAt             | Date           | Required timestamps.                                                                                  |
@@ -577,7 +577,7 @@ Append-only trail for sensitive actions that affect access, financial records, d
 | users → memberships        | 1 to many                              | memberships.userId; unique weddingId + userId.                                          |
 | guests \<-\> events        | Many-to-many                           | eventInvitations is the join collection; unique guestId + eventId per wedding.          |
 | guest → guestAccessTokens  | 1 to many over time                    | Token rotation/revocation; only one or the latest active token should normally be used. |
-| event → photos             | 1 to many                              | photos.eventId and status/createdAt index; bytes stored in R2.                          |
+| event → photos             | 1 to many                              | photos.eventId and status/createdAt index; bytes stored in Tigris.                          |
 | galleryLinks → event scope | One link to one event or whole gallery | scopeType controls whether eventId is required.                                         |
 | wedding → expenses         | 1 to many                              | expenses.weddingId; monetary amount invariants checked on every write.                  |
 | emailJob → provider events | 1 to many                              | Correlate by providerMessageId; webhook IDs deduplicated.                               |
@@ -610,7 +610,7 @@ Create indexes before production data imports. Validate high-traffic queries wit
 | galleryLinks        | { weddingId: 1, eventId: 1, status: 1 }                          | Manage event gallery links.                                        |
 | photos              | { weddingId: 1, eventId: 1, status: 1, createdAt: -1, \_id: -1 } | Paginated album display in stable order.                           |
 | photos              | { weddingId: 1, objectKey: 1 } UNIQUE                            | Prevent duplicate object references.                               |
-| photos              | { status: 1, cleanupState: 1, cleanupNextAttemptAt: 1 }          | Find incomplete uploads and retryable R2 cleanup work.             |
+| photos              | { status: 1, cleanupState: 1, cleanupNextAttemptAt: 1 }          | Find incomplete uploads and retryable Tigris cleanup work.             |
 | expenses            | { weddingId: 1, status: 1, expenseDate: -1 }                     | Expense list and totals.                                           |
 | expenses            | { weddingId: 1, status: 1, category: 1, expenseDate: -1 }        | Category filtering and reporting.                                  |
 | emailJobs           | { idempotencyKey: 1 } UNIQUE                                     | Prevent accidental duplicate message jobs.                         |
@@ -660,9 +660,9 @@ For each event, compute the number of primary invitees invited by counting activ
 ### 8.5 Photo state rules
 | **Current state** | **Transition**      | **Rule**                                                                                                         |
 |-------------------|---------------------|------------------------------------------------------------------------------------------------------------------|
-| PENDING_UPLOAD    | ACTIVE              | Only after server-side completion verification confirms the R2 object exists and meets expected constraints.     |
+| PENDING_UPLOAD    | ACTIVE              | Only after server-side completion verification confirms the Tigris object exists and meets expected constraints.     |
 | PENDING_UPLOAD    | UPLOAD_FAILED       | When the upload is not completed within the allowed workflow window or verification fails.                       |
-| ACTIVE            | DELETED             | Admin/Manager only. Hide immediately, record actor/audit, then delete R2 object through a retryable cleanup job. |
+| ACTIVE            | DELETED             | Admin/Manager only. Hide immediately, record actor/audit, then delete Tigris object through a retryable cleanup job. |
 | DELETED           | No guest transition | Guest cannot restore or delete. Restoration, if supported later, is an administrative operation.                 |
 
 ## 9. Example Documents
@@ -715,7 +715,7 @@ The examples are illustrative BSON/JavaScript-style documents. Use actual Object
 > // pendingPaise is calculated as 7000000, not stored  
 > }
 
-### 9.4 Photo metadata (file bytes remain in R2)
+### 9.4 Photo metadata (file bytes remain in Tigris)
 > {  
 > \_id: ObjectId("..."),  
 > weddingId: ObjectId("..."),  
@@ -768,18 +768,18 @@ The examples are illustrative BSON/JavaScript-style documents. Use actual Object
 >
 > **5.** Return updated per-event RSVP statuses and event headcounts. Do not expose the private guest roster.
 
-### 10.3 Secure photo upload to Cloudflare R2
+### 10.3 Secure photo upload to Tigris
 > **1.** Guest opens an event-specific QR/link. The server validates galleryLinks token and confirms VIEW/UPLOAD capability.
 >
-> **2.** Browser requests an upload intent with the expected file type and size. The server creates a PENDING_UPLOAD photo record with a random, non-guessable R2 objectKey.
+> **2.** Browser requests an upload intent with the expected file type and size. The server creates a PENDING_UPLOAD photo record with a random, non-guessable Tigris objectKey.
 >
-> **3.** Server returns a short-lived presigned PUT URL scoped to that object and expected operation. Browser uploads bytes directly to the private R2 bucket.
+> **3.** Server returns a short-lived presigned PUT URL scoped to that object and expected operation. Browser uploads bytes directly to the private Tigris bucket.
 >
 > **4.** Browser calls a completion endpoint. Server verifies the object exists and checks size/content metadata; on success, mark photo ACTIVE.
 >
 > **5.** Gallery queries only ACTIVE photos. Authorized view requests receive a short-lived read URL or equivalent image-delivery authorization.
 >
-> **6.** If Admin/Manager deletes a photo, mark it DELETED immediately, audit it, and queue idempotent R2 cleanup. Guests never receive a DELETE URL or permission.
+> **6.** If Admin/Manager deletes a photo, mark it DELETED immediately, audit it, and queue idempotent Tigris cleanup. Guests never receive a DELETE URL or permission.
 
 ### 10.4 Invitation batching and reminders
 > **1.** Create one emailJobs document per recipient with a unique idempotencyKey before calling the provider.
@@ -828,10 +828,10 @@ The Admin-controlled lifecycle has database and object-storage implications. Arc
 |-----------------------|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | Archive wedding       | Set lifecycleState=ARCHIVED, archivedAt; block new edits/uploads as appropriate. | Stop invitation/reminder jobs; revoke public access tokens/links if archive policy requires. |
 | Request deletion      | Set DELETION_REQUESTED; block new writes; record audit event.                    | Begin controlled cleanup workflow after any required confirmation/retention period.          |
-| Photo delete          | Set photo status=DELETED and record deletedAt/deletedByUserId.                   | Queue R2 deletion with retries; gallery hides it immediately.                                |
-| Hard delete workspace | Delete/anonymize documents in dependency-aware order after policy check.         | Delete R2 objects and receipts; ensure backups follow retention policy.                      |
+| Photo delete          | Set photo status=DELETED and record deletedAt/deletedByUserId.                   | Queue Tigris deletion with retries; gallery hides it immediately.                                |
+| Hard delete workspace | Delete/anonymize documents in dependency-aware order after policy check.         | Delete Tigris objects and receipts; ensure backups follow retention policy.                      |
 
-- Never rely on deleting the MongoDB photos record alone; the corresponding R2 object must also be removed.
+- Never rely on deleting the MongoDB photos record alone; the corresponding Tigris object must also be removed.
 - Keep audit records long enough to explain sensitive changes. Do not retain raw tokens, passwords or unnecessary personal data in audit metadata.
 - Define backup retention before offering irreversible “delete forever” behavior. Deleted data may remain in backups until backup expiry unless a stronger purge process is implemented.
 
@@ -840,9 +840,9 @@ The Admin-controlled lifecycle has database and object-storage implications. Arc
 |--------------------|----------------------------------------------|------------------------------------------------------------------------------------------------------|
 | Primary guests     | Up to 5,000                                  | Paginated queries, normalized-email index, no single huge guest document.                            |
 | Functions          | Dozens at most for V1 planning               | One eventInvitations record per guest/event pair; compound index supports roster and RSVP dashboard. |
-| Photo volume       | Initial planning reference: 15,000 photos    | Store bytes in R2; metadata indexed by event, status and creation time.                              |
+| Photo volume       | Initial planning reference: 15,000 photos    | Store bytes in Tigris; metadata indexed by event, status and creation time.                              |
 | Gallery visitors   | 100 concurrent visitors as a starting target | Short-lived image URLs, pagination and cache/CDN strategy.                                           |
-| Concurrent uploads | 25 simultaneous uploads as a starting target | Direct browser-to-R2 uploads; rate-limited upload-intent endpoint.                                   |
+| Concurrent uploads | 25 simultaneous uploads as a starting target | Direct browser-to-Tigris uploads; rate-limited upload-intent endpoint.                                   |
 | Email campaign     | Up to 5,000 primary invitees in batches      | Durable jobs, provider batch requests, retries and per-message status.                               |
 
 These are capacity-planning assumptions, not performance guarantees. Validate them with representative load and failure tests before the wedding. The database volume is modest at this scale; image delivery and email provider constraints are more likely to dominate burst behavior.
@@ -862,7 +862,7 @@ These are capacity-planning assumptions, not performance guarantees. Validate th
 >
 > **7.** Implement emailJobs worker claims, retries, idempotency and provider-event webhook verification.
 >
-> **8.** Implement galleryLinks, direct-to-R2 upload intents, completion verification, private reads and Admin/Manager deletion.
+> **8.** Implement galleryLinks, direct-to-Tigris upload intents, completion verification, private reads and Admin/Manager deletion.
 >
 > **9.** Implement expense records and paise calculations; test invalid, partial and fully paid amounts.
 >
@@ -891,7 +891,7 @@ These are capacity-planning assumptions, not performance guarantees. Validate th
 | Shared guest email addresses | One normalized email maps to one primary invitee/contact. Use companions for a shared household.                            | A unique index prevents duplicates but disallows two independent primary guest records with the same email. |
 | Party-size declaration       | Guest sets a global partySize 1–5; each event RSVP has its own attendanceCount up to that value.                            | Companion names are not collected, so unique companion identity across events cannot be verified.           |
 | Admin recovery               | The workspace creator is the first Admin; the partner is invited as the other Admin. Provide a controlled recovery path. | Avoid accidental loss of all administrator access.                                                          |
-| Receipt attachments          | Optional; store files in private R2 and a key in expenses.                                                                  | If receipts are excluded, remove receiptObjectKey and related upload flow from V1.                          |
+| Receipt attachments          | Optional; store files in private Tigris and a key in expenses.                                                                  | If receipts are excluded, remove receiptObjectKey and related upload flow from V1.                          |
 | Guest link expiry            | Tokens remain active through wedding lifecycle unless revoked; optional explicit expiry can be configured.                  | A strict expiry that is too early can block late RSVP edits.                                                |
 | Audit retention              | Keep audit data during archive retention; prune only under an explicit deletion/retention policy.                           | Supports traceability for role, photo and expense changes.                                                  |
 

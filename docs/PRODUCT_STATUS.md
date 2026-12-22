@@ -22,8 +22,8 @@
 - The workspace sidebar's “Invitations & RSVPs” item now opens the working Guest list/invitation flow. Mobile quick navigation uses “Invites” and opens the same Guest list.
 - Manually verified task date creation and editing in the local workspace; both displayed the saved July 2027 date. Removed the temporary QA task afterward.
 
-- **Status date:** 2026-12-20
-- **Overall state:** The task, event, guest invitation, RSVP, expense tracking, Admin access management, and Admin wedding settings flows are implemented in the local branch. The three newest workspace features have not yet passed manual QA or been committed, pushed, and deployed. A Vercel deployment exists; production readiness and unrestricted email delivery need confirmation.
+- **Status date:** 2026-12-22
+- **Overall state:** Task, event, guest invitation, RSVP, expense tracking, Admin access management, wedding settings, and the first Gallery slice are committed and pushed on `dev`. Expenses, People & access, Wedding settings, and Gallery still need manual QA; Gallery also needs Tigris credentials and bucket CORS configured. A Vercel deployment exists; production readiness and unrestricted email delivery need confirmation.
 - **Current working branch:** `dev`
 
 This is the living snapshot of product scope, delivery progress, decisions, and next work. `Done` means the capability is present in the code, not that it has passed production readiness review. Update the snapshot when a milestone or product decision changes, then append a dated entry to the log. Keep routine implementation details in commits and pull requests rather than logging every line-level edit here.
@@ -63,10 +63,10 @@ The couple-facing product should bring together the public wedding experience an
 | Wedding events and schedule | **Implemented (baseline)** | Admins and Managers can create and edit wedding-scoped events as drafts, publish/unpublish them, and archive/remove them. Saving edits to a published event returns it to draft for review. The Admin dashboard shows published upcoming events; the planner shows all active drafts and published events. |
 | Guest list, invitations, and RSVPs | **Implemented (first slice; manually exercised)** | Admins and Managers can add guests, assign published functions, send personal invitations, and remove guests (revoking their active link). Guests need no account; invitation tokens are hashed at rest and exchanged for an HttpOnly cookie; RSVPs are event-specific. The user reports one successful email and RSVP reflected on the dashboard. Current production sender configuration and general delivery limits have not been verified. Provider webhooks and detailed delivery reporting remain future work; previous failures have not been tied to a daily quota. |
 | Public wedding website editor | **Not started** | Per-wedding guest-facing pages, theme/content editing, and preview/publish behavior remain to be built. |
-| Expenses | **Implemented locally (first slice)** | Admins and Managers can add, edit, and remove wedding-scoped actual expenses with category, vendor, date, payable, and paid amounts. The list loads 50 at a time with a Load older expenses control; totals and expense count come from a server-side aggregate across every record, matching the dashboard summary. Pending and payment status are calculated from integer paise. Budget planning and receipts are not included. Manual QA and deployment remain. |
-| People & access page | **Implemented locally (first slice)** | The Admin-only page provides the existing partner/Manager invitation, pending invite revocation, and Manager removal controls. Managers do not receive access-management controls. Manual QA and deployment remain. |
-| Wedding settings | **Implemented locally (first slice)** | Admins can edit couple names, date, and venue. Managers cannot change these fields. Manual QA and deployment remain. |
-| Gallery | **Implemented locally (first slice; Tigris setup required)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Tigris credentials and bucket CORS still need configuring, followed by manual QA. |
+| Expenses | **Implemented (first slice; pushed on `dev`)** | Admins and Managers can add, edit, and remove wedding-scoped actual expenses with category, vendor, date, payable, and paid amounts. The list loads 50 at a time with a Load older expenses control; totals and expense count come from a server-side aggregate across every record, matching the dashboard summary. Pending and payment status are calculated from integer paise. Budget planning and receipts are not included. Manual QA and deployment remain. |
+| People & access page | **Implemented (first slice; pushed on `dev`)** | The Admin-only page provides the existing partner/Manager invitation, pending invite revocation, and Manager removal controls. Managers do not receive access-management controls. Manual QA and deployment remain. |
+| Wedding settings | **Implemented (first slice; pushed on `dev`)** | Admins can edit couple names, date, and venue. Managers cannot change these fields. Manual QA and deployment remain. |
+| Gallery | **Implemented (first slice; pushed on `dev`; Tigris setup required)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Tigris credentials and bucket CORS still need configuring, followed by manual QA. |
 | Livestream and vendors | **Not started** | These later PRD modules do not yet have working product flows. |
 | Production deployment | **Deployed (Vercel; readiness in progress)** | A Vercel deployment and production URL exist. A complete production security, database migration, backup, monitoring, and operational review has not been recorded. |
 
@@ -74,13 +74,18 @@ The couple-facing product should bring together the public wedding experience an
 
 These are sequencing recommendations, not implemented commitments. Keep each milestone small enough to review and demonstrate.
 
-1. **Manually review these workspace features:** Expenses, People & access, and Wedding settings; then commit, push, and deploy the reviewed changes.
+1. **Manually review the workspace features:** Expenses, People & access, and Wedding settings; configure Tigris and manually review Gallery; then deploy the reviewed changes.
 2. **Build the per-couple guest website:** public event information with editable content/theme and an explicit preview/publish flow.
 3. **Finish email and account hardening:** verify production sender settings for general guest email, make provider failures diagnosable, and add email verification, endpoint rate limits, streamed request-size limits, and visible sign-out errors.
 4. **Continue later PRD modules:** livestream and vendor discovery.
 5. **Complete production operations:** security review, index/data migration review, backups, monitoring, and recovery procedures.
 
 ## Update log
+
+### 2026-12-22 — Gallery committed and pushed
+
+- Committed and pushed the first Gallery slice and Tigris storage configuration to `dev`, including guest album links, QR codes, upload and review flows, and the workspace navigation entry.
+- Tigris credentials and bucket CORS are still needed before photo storage can be used; manual QA and deployment remain.
 
 ### 2026-12-21 — Gallery foundation and expense pagination
 

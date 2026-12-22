@@ -8,7 +8,7 @@ REST API contracts for the multi-wedding planning platform
 | **Date**                     | 20 October 2026                        |
 | **Application architecture** | Modular monolith                       |
 | **Application stack**        | Next.js on Node.js                     |
-| **Hosting / data / media**   | Vercel / MongoDB Atlas / Cloudflare R2 |
+| **Hosting / data / media**   | Vercel / MongoDB Atlas / Tigris |
 | **Primary audience**         | Frontend, backend and QA contributors  |
 
 <table>
@@ -27,7 +27,7 @@ REST API contracts for the multi-wedding planning platform
 
 ## Executive Summary
 
-Make My Marriage serves many couples, each with a private wedding workspace. The bride and groom are Admins within their workspace; invited helpers are Managers; guests use scoped links. This document defines versioned REST endpoints implemented inside the Next.js modular monolith. MongoDB Atlas stores authoritative records; Cloudflare R2 stores photo files; a transactional email provider sends invitations and reminders; YouTube hosts the main wedding livestream; and an external places/search provider powers the separate vendor-discovery page.
+Make My Marriage serves many couples, each with a private wedding workspace. The bride and groom are Admins within their workspace; invited helpers are Managers; guests use scoped links. This document defines versioned REST endpoints implemented inside the Next.js modular monolith. MongoDB Atlas stores authoritative records; Tigris stores photo files; a transactional email provider sends invitations and reminders; YouTube hosts the main wedding livestream; and an external places/search provider powers the separate vendor-discovery page.
 
 - Management authentication uses email and password. Guests do not create accounts; they access their assigned invitation or the shared gallery through scoped links.
 - Guest email is mandatory for invitations and reminders. Each primary guest has one record and can be assigned to multiple events. RSVP is recorded separately for every invited event.
@@ -52,7 +52,7 @@ Make My Marriage serves many couples, each with a private wedding workspace. The
 - Wedding settings, event management, guest list and event assignments.
 - Email invitation batches, manual/automatic reminders and delivery tracking.
 - Guest link exchange, event-specific RSVP and wedding-wide party-size constraint.
-- Event gallery links, direct-to-R2 photo uploads, gallery listing and Admin/Manager deletion.
+- Event gallery links, direct-to-Tigris photo uploads, gallery listing and Admin/Manager deletion.
 - Actual expense and pending amount tracking.
 - Vendor discovery by wedding venue location, plus YouTube livestream link configuration.
 - Admin-only Manager membership management, audit history and archive/delete lifecycle.
@@ -71,7 +71,7 @@ Make My Marriage serves many couples, each with a private wedding workspace. The
 | Server-authoritative permissions | Every private route authenticates and authorizes on the server; hiding a UI control is not a permission check.       |
 | Small, explicit contracts        | Validate request bodies and return only fields that the caller is permitted to see.                                  |
 | Retry-safe operations            | Use idempotency keys for batch email creation and deterministic upserts for RSVP submissions.                        |
-| Direct media transfer            | Issue scoped R2 upload URLs; photo bytes do not pass through ordinary API handlers.                                  |
+| Direct media transfer            | Issue scoped Tigris upload URLs; photo bytes do not pass through ordinary API handlers.                                  |
 | Durable background work          | Represent each recipient email as a persisted job; do not send thousands of messages in one synchronous web request. |
 | Workspace isolation             | Keep \`weddingId\` on every wedding-owned record and enforce membership-based scope in every service query and mutation. |
 
@@ -81,9 +81,9 @@ Make My Marriage serves many couples, each with a private wedding workspace. The
 
 > https://\<application-domain\>/api/v1
 
-Route handlers are implemented in Next.js on Node.js. Domain/service modules hold business rules so route files remain thin. The API is REST-style JSON over HTTPS. External provider credentials and MongoDB/R2 credentials remain server-side only.
+Route handlers are implemented in Next.js on Node.js. Domain/service modules hold business rules so route files remain thin. The API is REST-style JSON over HTTPS. External provider credentials and MongoDB/Tigris credentials remain server-side only.
 
-<img src="assets/api/media/image1.png" title="API request path and system boundaries" style="width:6.65in;height:2.88167in" alt="Diagram of the API request path from browser users through Next.js route handlers and domain services to MongoDB Atlas, Cloudflare R2, and external services." />
+<img src="assets/api/media/image1.png" title="API request path and system boundaries" style="width:6.65in;height:2.88167in" alt="Diagram of the API request path from browser users through Next.js route handlers and domain services to MongoDB Atlas, Tigris, and external services." />
 
 *Figure 1. API request path and system boundaries.*
 
@@ -96,7 +96,7 @@ Route handlers are implemented in Next.js on Node.js. Domain/service modules hol
 | Timestamps      | ISO 8601 timestamps. Persist instants in UTC; include \`timeZone: "Asia/Kolkata"\` for wedding-local display.                                    |
 | Email           | Trim and lowercase for matching; retain a suitable display form if needed. Never return private email addresses to other guests.                 |
 | Currency        | INR amounts are integer paise in API/database fields; the UI formats rupees. Do not use floating-point arithmetic for money.                     |
-| JSON            | Request and response bodies use \`application/json\` except binary upload bytes sent directly to R2.                                             |
+| JSON            | Request and response bodies use \`application/json\` except binary upload bytes sent directly to Tigris.                                             |
 | Versioning      | Breaking contract changes require a new path version (\`/api/v2\`) or an agreed migration strategy.                                              |
 
 ### 2.3 Standard success envelope
@@ -240,7 +240,7 @@ The create request never accepts a role, userId, or weddingId. A partial unique 
 | GET        | /workspaces/{slug}/settings            | Management                                                       | Read settings only for a workspace where the caller has an active membership.   |
 | PATCH      | /workspaces/{slug}/settings            | Admin only for protected fields; Management for permitted fields | Update wedding details with server-side field-level permissions.                 |
 | POST       | /workspaces/{slug}/archive             | Admin only                                                       | Start archive workflow; revoke guest access as policy specifies.                |
-| POST       | /workspaces/{slug}/deletion-requests   | Admin only                                                       | Initiate a confirmed deletion workflow; physical DB/R2 cleanup is asynchronous. |
+| POST       | /workspaces/{slug}/deletion-requests   | Admin only                                                       | Initiate a confirmed deletion workflow; physical DB/Tigris cleanup is asynchronous. |
 | GET        | /management/events                    | Management                                                       | List events with cursor pagination and optional active/status filters.          |
 | POST       | /management/events                    | Management                                                       | Create event; validate local date/time, venue fields and status.                |
 | GET        | /management/events/{eventId}          | Management                                                       | Read one event within this wedding.                                             |
@@ -280,11 +280,11 @@ The create request never accepts a role, userId, or weddingId. A partial unique 
 | POST       | /management/events/{eventId}/gallery-link | Management                    | Create or rotate an event gallery link; return raw link/QR payload only at creation or rotation. Rotation invalidates old QR codes. |
 | POST       | /gallery/access/exchange                  | Gallery token                 | Exchange QR/link token for view/upload-only gallery session.                                                                        |
 | GET        | /gallery/photos                           | Gallery session               | List ACTIVE photos for the session’s event with cursor pagination.                                                                  |
-| POST       | /gallery/upload-intents                   | Gallery session               | Validate file metadata, create pending photo record and return a short-lived R2 upload URL.                                         |
+| POST       | /gallery/upload-intents                   | Gallery session               | Validate file metadata, create pending photo record and return a short-lived Tigris upload URL.                                         |
 | POST       | /gallery/uploads/{photoId}/complete       | Gallery session               | Verify uploaded object exists/size/type and mark photo ACTIVE.                                                                      |
 | GET        | /gallery/photos/{photoId}/view-url        | Gallery session or Management | Return a short-lived read URL for an active photo after event/gallery authorization.                                                |
 | GET        | /management/photos                        | Management                    | List photos across events with filters and moderation/deletion metadata.                                                            |
-| DELETE     | /management/photos/{photoId}              | Management                    | Delete photo logically, enqueue R2 object deletion, and write audit event.                                                          |
+| DELETE     | /management/photos/{photoId}              | Management                    | Delete photo logically, enqueue Tigris object deletion, and write audit event.                                                          |
 
 ### 5.8.1 Wedding tasks — current App Router implementation
 
@@ -327,7 +327,7 @@ State-changing requests require same-origin validation. Managers receive no task
 | POST       | /webhooks/email-provider       | Provider signature                             | Receive signed delivery/bounce/complaint events; deduplicate by provider event ID. |
 | GET        | /cron/process-email-outbox     | CRON_SECRET only                               | Claim and process a bounded set of pending email jobs.                             |
 | GET        | /cron/send-reminders           | CRON_SECRET only                               | Find eligible pending RSVP/upcoming-event reminders and enqueue idempotently.      |
-| GET        | /cron/cleanup-orphaned-uploads | CRON_SECRET only                               | Find stale pending uploads and enqueue R2 cleanup.                                 |
+| GET        | /cron/cleanup-orphaned-uploads | CRON_SECRET only                               | Find stale pending uploads and enqueue Tigris cleanup.                                 |
 
 ## 6. Detailed Request and Response Contracts
 
@@ -459,17 +459,17 @@ The request creates durable email-job records and returns quickly. A background 
 >
 > "expiresAt": "2026-10-20T15:00:00Z" } }
 >
-> PUT \<uploadUrl\> // browser sends file bytes directly to R2
+> PUT \<uploadUrl\> // browser sends file bytes directly to Tigris
 >
 > POST /api/v1/gallery/uploads/\<photoId\>/complete
 >
 > {}
 
-The API must generate a random R2 object key; clients cannot choose arbitrary object keys. On completion, the server confirms the object exists and matches expected size/content constraints. Only ACTIVE photos appear in listing responses. Guests have no DELETE photo endpoint.
+The API must generate a random Tigris object key; clients cannot choose arbitrary object keys. On completion, the server confirms the object exists and matches expected size/content constraints. Only ACTIVE photos appear in listing responses. Guests have no DELETE photo endpoint.
 
-<img src="assets/api/media/image2.png" title="Photo upload lifecycle" style="width:6.65in;height:2.38483in" alt="Photo upload flow: exchange event gallery link, create upload intent, upload photo bytes directly to private Cloudflare R2, verify completion, then show active photo with a short-lived read URL." />
+<img src="assets/api/media/image2.png" title="Photo upload lifecycle" style="width:6.65in;height:2.38483in" alt="Photo upload flow: exchange event gallery link, create upload intent, upload photo bytes directly to private Tigris, verify completion, then show active photo with a short-lived read URL." />
 
-*Figure 2. Direct-to-R2 upload lifecycle; the application API handles authorization and metadata, not the photo bytes.*
+*Figure 2. Direct-to-Tigris upload lifecycle; the application API handles authorization and metadata, not the photo bytes.*
 
 ### 6.7 Create or update an expense
 
@@ -521,7 +521,7 @@ The service resolves the wedding venue coordinates from stored wedding settings 
 | No guest photo deletion      | No guest/gallery route implements DELETE. Deletion requires a management session and server-side role check.                                                                                         |
 | Expense arithmetic           | Require 0 \<= amountPaidPaise \<= amountPayablePaise; compute \`amountPendingPaise\` on the server.                                                                                                  |
 | Batch email durability       | Persist emailJobs before sending; claim with a lease; retry transient failures with backoff; deduplicate provider webhooks.                                                                          |
-| Photo lifecycle              | Only ACTIVE photos are listed. Expired/abandoned PENDING uploads are cleaned asynchronously; R2 deletion and DB state must be reconciled.                                                            |
+| Photo lifecycle              | Only ACTIVE photos are listed. Expired/abandoned PENDING uploads are cleaned asynchronously; Tigris deletion and DB state must be reconciled.                                                            |
 | Archive/delete               | Reject public guest access after archive according to policy. Destructive deletion is an asynchronous, auditable workflow, not one unbounded request.                                                |
 
 ## 8. Email Jobs, Reminders and Webhooks
@@ -566,10 +566,10 @@ Cron endpoints are not application features and must not be callable by ordinary
 - CSRF defenses for cookie-based state changes; strict origin/CORS policy; content security policy and secure headers.
 - Server-side schema validation; reject unknown fields on sensitive objects to avoid mass assignment.
 - Object-level authorization for every event, guest, photo and expense ID; return no private details when access fails.
-- R2 bucket is private. Presigned URLs are short-lived and scoped to one object and operation.
+- Tigris bucket is private. Presigned URLs are short-lived and scoped to one object and operation.
 - Photo upload allowlist for safe image types, maximum file size, actual content verification and randomized object keys. Never trust filename or Content-Type alone.
 - Public gallery link provides only view/upload capability. Raw link tokens are hashed in storage and can be revoked/rotated.
-- Provider API keys, MongoDB credentials, R2 secrets, cron secret and session secret are environment secrets, never client bundle variables.
+- Provider API keys, MongoDB credentials, Tigris secrets, cron secret and session secret are environment secrets, never client bundle variables.
 - Audit role changes, guest deletion, expense changes, photo deletion, gallery-link rotation and wedding archive/deletion.
 - Privacy: public landing endpoints expose only approved public wedding fields; guest RSVP endpoints return only the caller’s own guest view.
 
@@ -602,7 +602,7 @@ Error \`message\` is safe for user display; \`details\` contains only field-leve
 
 - Use unique indexes as the final protection against duplicate guests, memberships, guest-event invitations, RSVP records and provider webhook events.
 - Use a MongoDB transaction when a business action requires a guest plus multiple event-invitation records to succeed together, subject to cluster capabilities and transaction cost.
-- Do not hold a database transaction open while calling email, vendor or R2 APIs. Commit state first, then enqueue durable work.
+- Do not hold a database transaction open while calling email, vendor or Tigris APIs. Commit state first, then enqueue durable work.
 
 ### 11.2 Concurrent RSVP edits
 
@@ -610,7 +610,7 @@ The RSVP write must validate the current \`partySize\` and event assignment, the
 
 ### 11.3 Upload retries
 
-Upload-intent creation accepts an idempotency key or creates a clearly distinct pending upload. Completion is idempotent: repeating completion for an already ACTIVE photo returns the active state, not a duplicate gallery item. A cleanup process removes expired pending records and any corresponding R2 objects.
+Upload-intent creation accepts an idempotency key or creates a clearly distinct pending upload. Completion is idempotent: repeating completion for an already ACTIVE photo returns the active state, not a duplicate gallery item. A cleanup process removes expired pending records and any corresponding Tigris objects.
 
 ### 11.4 Deletion semantics
 
@@ -618,24 +618,24 @@ Photo and guest deletions are multi-step and auditable. First mark the database 
 
 ## 12. Performance and Capacity Targets
 
-Initial planning target: up to 5,000 primary guest records, with variable event counts; 100 concurrent gallery viewers; 25 simultaneous photo uploads; and approximately 15,000 photos as an initial capacity-sizing scenario. These are validation targets, not guarantees. R2 handles file bytes and image delivery; MongoDB stores only metadata and business records.
+Initial planning target: up to 5,000 primary guest records, with variable event counts; 100 concurrent gallery viewers; 25 simultaneous photo uploads; and approximately 15,000 photos as an initial capacity-sizing scenario. These are validation targets, not guarantees. Tigris handles file bytes and image delivery; MongoDB stores only metadata and business records.
 
 | **Area**             | **API-level design choice**                                                                                                           |
 |----------------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | Guest list           | Indexed filters by normalized email, event assignment, RSVP status and stable cursor sort.                                            |
 | Attendance dashboard | Use aggregation queries or a precomputed summary for dashboard display. Keep RSVP records authoritative and provide a reconcile path. |
-| Images               | Short-lived direct-to-R2 PUT URLs; paginate gallery metadata; avoid returning thousands of signed URLs in one payload.                |
+| Images               | Short-lived direct-to-Tigris PUT URLs; paginate gallery metadata; avoid returning thousands of signed URLs in one payload.                |
 | Email                | Queue each recipient independently; bounded worker batches, leases, retry/backoff and provider rate awareness.                        |
 | Vendor search        | Server-side provider call, caching where permitted by provider terms, and graceful fallback on upstream failure.                      |
 | Request budgets      | Set body-size limits; keep requests short; long-running sends/imports/deletions return 202 and run asynchronously.                    |
-| Observability        | Measure endpoint latency, 4xx/5xx rates, email queue age, retry counts, upload failures and R2 cleanup backlog.                       |
+| Observability        | Measure endpoint latency, 4xx/5xx rates, email queue age, retry counts, upload failures and Tigris cleanup backlog.                       |
 
 ## 13. Audit and Observability
 
 - Audit record fields: actor user ID or \`SYSTEM\`, action, entity type/ID, timestamp, request ID and redacted change summary.
-- Never store passwords, raw access tokens, private signed R2 URLs or complete email body tokens in audit payloads.
+- Never store passwords, raw access tokens, private signed Tigris URLs or complete email body tokens in audit payloads.
 - Log structured event IDs for invite sends, reminder runs, RSVP updates, photo upload transitions, photo deletions and expense changes.
-- Alert/monitor on rising failed login counts, provider bounces, stuck email jobs, expired upload backlogs, repeated R2 deletion failures and cron execution gaps.
+- Alert/monitor on rising failed login counts, provider bounces, stuck email jobs, expired upload backlogs, repeated Tigris deletion failures and cron execution gaps.
 
 ## 14. Testing Requirements
 
@@ -670,7 +670,7 @@ Initial planning target: up to 5,000 primary guest records, with variable event 
 - Simulate 25 concurrent photo upload clients and 100 gallery viewers.
 - Simulate email-provider timeout, rate limit, hard bounce and webhook retry.
 - Simulate worker crash after claiming an email job; ensure lease expiry enables safe recovery without uncontrolled duplicate send.
-- Simulate R2 success followed by database failure and database success followed by R2 deletion failure; verify reconciliation.
+- Simulate Tigris success followed by database failure and database success followed by Tigris deletion failure; verify reconciliation.
 
 ## 15. Open Assumptions and Decisions to Confirm
 
@@ -701,7 +701,7 @@ Initial planning target: up to 5,000 primary guest records, with variable event 
 >
 > **6.** Implement email outbox and batch invitations before scheduled reminders.
 >
-> **7.** Implement R2 upload intent, object verification and authorized deletion with cleanup retries.
+> **7.** Implement Tigris upload intent, object verification and authorized deletion with cleanup retries.
 >
 > **8.** Implement expense totals, vendor proxy and livestream settings.
 >

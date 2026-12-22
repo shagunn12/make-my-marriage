@@ -56,6 +56,7 @@ const navigation: { label: WorkspaceItem | "Gallery" | "Vendors"; icon: IconName
   { label: "Expenses", icon: "expenses", href: "expenses", available: true },
   { label: "People & access", icon: "people", href: "people", adminOnly: true, available: true },
   { label: "Wedding settings", icon: "settings", href: "settings", adminOnly: true, available: true },
+  { label: "Gallery", icon: "gallery", href: "gallery", available: true },
   { label: "Vendors", icon: "vendors", href: "vendors" },
 ];
 
@@ -82,6 +83,7 @@ export function WorkspaceBottomNavigation({ weddingSlug, activeItem, role }: { w
     { label: "Events", icon: "calendar", href: "events", activeFor: ["Events & schedule"] },
     { label: "Guests", icon: "guests", href: "guests", activeFor: ["Guests & RSVPs"] },
     { label: "Expenses", icon: "expenses", href: "expenses", activeFor: ["Expenses"] },
+    { label: "Gallery", icon: "gallery", href: "gallery", activeFor: ["Gallery"] },
   ];
   return <nav className="admin-bottom-nav" aria-label="Quick navigation">{items.filter((item) => !item.adminOnly || role === "ADMIN").map((item) => {
     const active = item.activeFor.includes(activeItem);
