@@ -67,7 +67,8 @@ The couple-facing product should bring together the public wedding experience an
 | People & access page | **Implemented (first slice; pushed on `dev`)** | The Admin-only page provides the existing partner/Manager invitation, pending invite revocation, and Manager removal controls. Managers do not receive access-management controls. Manual QA and deployment remain. |
 | Wedding settings | **Implemented (first slice; pushed on `dev`)** | Admins can edit couple names, date, and venue. Managers cannot change these fields. Manual QA and deployment remain. |
 | Gallery | **Implemented (first slice; pushed on `dev`; local storage verified)** | Admins and Managers can create or revoke a main gallery link and per-published-event links with locally generated QR codes. Guests can view an event album and upload JPEG, PNG, or WebP images up to 15 MB without an account; uploads are verified before they appear. Management can review and remove photos. Local Tigris bucket and browser CORS are configured. Add Tigris variables in Vercel and complete manual QA before deployment. |
-| Livestream and vendors | **Not started** | These later PRD modules do not yet have working product flows. |
+| Vendor discovery | **Implemented (first slice; local search verified)** | Admins and Managers can search Google Places around an editable search area, prefilled from Wedding settings, and open business websites, phone links, or Google Maps. MongoDB-backed limits allow 8 searches per account per hour, 30 per wedding per day, and 80 across the app per day. Results are fetched on demand and not cached or stored. Local search now returns results after correcting the key value. Add the key to Vercel before deployment; the Maps Demo Key has daily limits and is intended for prototyping. Broader functional manual QA remains. |
+| Livestream | **Not started** | YouTube livestream setup and guest viewing remain planned. |
 | Production deployment | **Deployed (Vercel; readiness in progress)** | A Vercel deployment and production URL exist. A complete production security, database migration, backup, monitoring, and operational review has not been recorded. |
 
 ## Suggested next milestones
@@ -77,7 +78,7 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 1. **Manually review the workspace features:** Expenses, People & access, and Wedding settings; configure Tigris and manually review Gallery; then deploy the reviewed changes.
 2. **Build the per-couple guest website:** public event information with editable content/theme and an explicit preview/publish flow.
 3. **Finish email and account hardening:** verify production sender settings for general guest email, make provider failures diagnosable, and add email verification, endpoint rate limits, streamed request-size limits, and visible sign-out errors.
-4. **Continue later PRD modules:** livestream and vendor discovery.
+4. **Continue later PRD modules:** livestream setup and the couple-facing public wedding website.
 5. **Complete production operations:** security review, index/data migration review, backups, monitoring, and recovery procedures.
 
 ## Update log
@@ -92,6 +93,14 @@ These are sequencing recommendations, not implemented commitments. Keep each mil
 - Created the configured Tigris bucket and set browser CORS for `http://localhost:3000` and the current Vercel site.
 - Verified a presigned image upload and bucket read, then removed the temporary test object. TypeScript typecheck passed.
 - Production storage still needs the Tigris variables added to Vercel before Gallery is deployed; manual Gallery QA remains.
+
+### 2026-12-22 — Vendor discovery first slice and Gallery card refinement
+
+- Added an Admin/Manager Vendors page that searches Google Places around an editable search area (prefilled from Wedding settings), with links to business websites, phone numbers, and Google Maps where available. Results are fetched on demand and not persisted.
+- Added Google Maps attribution and a setup guide for the server-only `GOOGLE_MAPS_API_KEY`. After correcting an accidental `==` suffix in the local key, live search returned vendor results with available contact and map links. Configure the key in Vercel before production use; Google's Demo Key is prototype-only, has a current documented quota of 100 requests/day per supported API, and does not return photos or reviews.
+- Added sample wedding imagery to the two Gallery album cards and adjusted spacing and CTA alignment. The imagery is decorative; guest-uploaded photos remain in Recent photos.
+- Added visible inline validation for an empty vendor search area and aligned the search controls so validation does not shift the form. Added MongoDB-backed per-account, per-wedding, and app-wide daily request caps; Google Places results are not cached.
+- The Gallery spacing and demo covers were visually reviewed locally, and editable-area vendor search was verified in the local app. TypeScript validation and broader functional manual QA remain pending.
 
 ### 2026-12-21 — Gallery foundation and expense pagination
 

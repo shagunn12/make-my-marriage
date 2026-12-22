@@ -24,7 +24,7 @@ type AdminDashboardWedding = {
 };
 type AdminGuestSummary = { invited: number; total: number; replies: number; totalEventInvitations: number; confirmed: number };
 export type WorkspaceRole = "ADMIN" | "MANAGER";
-export type WorkspaceItem = "Dashboard" | "Tasks" | "Events & schedule" | "Guests & RSVPs" | "Expenses" | "People & access" | "Wedding settings" | "Gallery";
+export type WorkspaceItem = "Dashboard" | "Tasks" | "Events & schedule" | "Guests & RSVPs" | "Expenses" | "People & access" | "Wedding settings" | "Gallery" | "Vendors";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
@@ -57,7 +57,7 @@ const navigation: { label: WorkspaceItem | "Gallery" | "Vendors"; icon: IconName
   { label: "People & access", icon: "people", href: "people", adminOnly: true, available: true },
   { label: "Wedding settings", icon: "settings", href: "settings", adminOnly: true, available: true },
   { label: "Gallery", icon: "gallery", href: "gallery", available: true },
-  { label: "Vendors", icon: "vendors", href: "vendors" },
+  { label: "Vendors", icon: "vendors", href: "vendors", available: true },
 ];
 
 function formatDate(value: string) {

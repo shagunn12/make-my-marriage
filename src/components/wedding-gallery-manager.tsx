@@ -92,7 +92,7 @@ export default function WeddingGalleryManager({ slug, events, initialLinks, init
     const key = `${scopeType}:${eventId ?? "main"}`;
     const needsPublishedEvent = !eventId && events.length === 0;
     return <article className="gallery-album-card" key={key}>
-      <div className="gallery-album-art"><span aria-hidden="true">✦</span><small>{event ? "EVENT GALLERY" : "ALL EVENTS"}</small></div>
+      <div className="gallery-album-art"><Image src={event ? "/wedding-celebration-detail.jpg" : "/wedding-celebration-main.jpg"} alt="" fill sizes="120px"/><span aria-hidden="true">✦</span><small>{event ? "EVENT GALLERY" : "ALL EVENTS"}</small></div>
       <div className="gallery-album-copy"><p className="admin-eyebrow">{event ? "PUBLISHED FUNCTION" : "SHARED WEDDING GALLERY"}</p><h3>{title}</h3>{event?.startAt && <p>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(event.startAt))}{event.venueName ? ` · ${event.venueName}` : ""}</p>}<div className="gallery-album-actions"><button className="admin-event-cta" type="button" disabled={!storageReady || Boolean(busy) || needsPublishedEvent} onClick={() => void createLink(scopeType, eventId, title)}>{needsPublishedEvent ? "Publish an event first" : busy === key ? "Creating…" : current ? "Replace link & QR" : "Create link & QR"}</button>{current && <button className="gallery-text-button" type="button" disabled={Boolean(busy)} onClick={() => void revokeLink(current)}>{busy === `revoke:${current.id}` ? "Revoking…" : "Revoke"}</button>}</div>{current && <p className="gallery-link-state">An active guest link exists. Create a replacement to see and download its QR code again.</p>}</div>
     </article>;
   }
